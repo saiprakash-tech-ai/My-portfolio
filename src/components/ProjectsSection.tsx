@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
 import { ArrowUpRight, ExternalLink, Github, Layers, X } from 'lucide-react';
-import { KeywordHighlight, TiltProjectCard } from '../animations/MotionPrimitives';
+import { AnimatedCounter, KeywordHighlight, TiltProjectCard } from '../animations/MotionPrimitives';
 import { PORTFOLIO_CONFIG } from '../config/portfolioData';
 import { usePrefersReducedMotion } from '../hooks/usePortfolioHooks';
 import type { ProjectCategory, ProjectItem } from '../types/portfolio';
@@ -286,7 +286,8 @@ export function ProjectsSection() {
           </div>
 
           <span className="font-mono text-xs text-muted tabular-nums">
-            Showing {filteredProjects.length} of {projects.length}
+            Showing <AnimatedCounter value={filteredProjects.length} reducedMotion={reducedMotion} /> of{' '}
+            <AnimatedCounter value={projects.length} reducedMotion={reducedMotion} />
           </span>
         </div>
 

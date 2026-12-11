@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowUpRight, Check, Frame as FrameIcon, ShieldCheck } from 'lucide-react';
 import { DynamicFrameLayout, type Frame } from '@/components/ui/dynamic-frame-layout';
-import { KeywordHighlight } from '../animations/MotionPrimitives';
+import { KeywordHighlight, TiltInteractiveCard } from '../animations/MotionPrimitives';
+import { WorkflowTimeline } from '../animations/WorkflowTimeline';
 import { PORTFOLIO_CONFIG } from '../config/portfolioData';
+import { usePrefersReducedMotion } from '../hooks/usePortfolioHooks';
 import { MagneticButton } from './MagneticButton';
 
 interface FreelancingSectionProps {
@@ -10,10 +12,10 @@ interface FreelancingSectionProps {
 }
 
 const SERVICE_ACCENTS = [
-  { text: 'text-work-teal', bar: '#80b3ad' },
-  { text: 'text-work-coral', bar: '#f48c68' },
-  { text: 'text-work-blue', bar: '#3c9bf2' },
-  { text: 'text-work-indigo', bar: '#7a60f9' },
+  { text: 'text-work-teal', bar: '#80b3ad', glow: 'rgba(128, 179, 173, 0.22)' },
+  { text: 'text-work-coral', bar: '#f48c68', glow: 'rgba(244, 140, 104, 0.22)' },
+  { text: 'text-work-blue', bar: '#3c9bf2', glow: 'rgba(60, 155, 242, 0.22)' },
+  { text: 'text-work-indigo', bar: '#7a60f9', glow: 'rgba(122, 96, 249, 0.20)' },
 ] as const;
 
 const WORKFLOW_ACCENTS = [
@@ -22,6 +24,8 @@ const WORKFLOW_ACCENTS = [
   'text-work-blue',
   'text-work-indigo',
 ] as const;
+
+const WORKFLOW_DOT_HEX = ['#2F6F68', '#C2532B', '#1B6EC2', '#5B3EE0'] as const;
 
 const FREELANCE_SHOWCASE_FRAMES: Frame[] = [
   {
@@ -167,6 +171,7 @@ const FREELANCE_SHOWCASE_FRAMES: Frame[] = [
 
 export function FreelancingSection({ onInquire }: FreelancingSectionProps) {
   const { freelancing } = PORTFOLIO_CONFIG;
+  const reducedMotion = usePrefersReducedMotion();
   const frames = useMemo(() => FREELANCE_SHOWCASE_FRAMES, []);
   const [showFrames, setShowFrames] = useState(false);
   const [autoplayMode, setAutoplayMode] = useState<'hover' | 'all'>('hover');
@@ -303,7 +308,7 @@ export function FreelancingSection({ onInquire }: FreelancingSectionProps) {
           </div>
         </div>
 
-        {/* 2x2 Architectural Service Scope Cards */}
+        {/* 2x2 Architectural Service Scope Cards with 3D Tilt, Cursor Glow & Smooth Lift */}
         <div
           data-anim="stagger-group"
           className="mt-14 grid grid-cols-1 gap-5 sm:mt-16 sm:gap-6 md:grid-cols-2"
@@ -311,10 +316,14 @@ export function FreelancingSection({ onInquire }: FreelancingSectionProps) {
           {freelancing.services.map((service, index) => {
             const accent = SERVICE_ACCENTS[index % SERVICE_ACCENTS.length];
             return (
-              <article
+              <TiltInteractiveCard
                 key={service.id}
-                data-anim="stagger-item"
-                className="surface-card relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 sm:p-8"
+                disabled={reducedMotion}
+                maxTilt={5}
+                liftY={-6}
+                glowColor={accent.glow}
+                dataCursor="magnetic"
+                className="surface-card flex flex-col justify-between overflow-hidden rounded-2xl p-5 sm:p-8 hover:shadow-[0_24px_56px_-22px_rgba(9,9,11,0.16)]"
               >
                 <div
                   aria-hidden="true"
@@ -322,7 +331,7 @@ export function FreelancingSection({ onInquire }: FreelancingSectionProps) {
                   style={{ backgroundColor: accent.bar }}
                 />
 
-                <div>
+                <div className="relative z-10">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className={`font-mono text-xs font-semibold tabular-nums ${accent.text}`}>
                       0{index + 1}. Service
@@ -353,7 +362,7 @@ export function FreelancingSection({ onInquire }: FreelancingSectionProps) {
                   </ul>
                 </div>
 
-                <div className="mt-6 flex items-center justify-between gap-4 border-t border-hairline pt-4">
+                <div className="relative z-10 mt-6 flex items-center justify-between gap-4 border-t border-hairline pt-4">
                   <p className="truncate font-mono text-[11px] text-muted">
                     {service.technologies.join(' · ')}
                   </p>
@@ -366,14 +375,17 @@ export function FreelancingSection({ onInquire }: FreelancingSectionProps) {
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
-              </article>
+              </TiltInteractiveCard>
             );
           })}
         </div>
 
-        {/* Clean Horizontal 4-Step Delivery Process */}
-        <div data-anim="reveal-section" className="mt-14 border-t border-hairline pt-10">
-          <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        {/* Animated 4-Step Delivery Process with Connecting Line Draw-In */}
+        <div className="mt-14 border-t border-hairline pt-10">
+          <div
+            data-anim="reveal-section"
+            className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"
+          >
             <h3 className="font-display text-xl font-semibold tracking-tight text-ink">
               How{' '}
               <KeywordHighlight tone="indigo" variant="sweep">
@@ -386,23 +398,12 @@ export function FreelancingSection({ onInquire }: FreelancingSectionProps) {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 divide-y divide-hairline border-y border-hairline sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-            {freelancing.workflow.map((phase, idx) => (
-              <div key={phase.step} className="py-5 sm:px-5 lg:first:pl-0 lg:last:pr-0">
-                <span
-                  className={`font-mono text-xs font-semibold tabular-nums ${
-                    WORKFLOW_ACCENTS[idx % WORKFLOW_ACCENTS.length]
-                  }`}
-                >
-                  {phase.step}
-                </span>
-                <h4 className="mt-2 font-display text-base font-semibold text-ink">
-                  {phase.title}
-                </h4>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted">{phase.detail}</p>
-              </div>
-            ))}
-          </div>
+          <WorkflowTimeline
+            steps={freelancing.workflow}
+            accentColors={WORKFLOW_ACCENTS}
+            accentBarHex={WORKFLOW_DOT_HEX}
+            reducedMotion={reducedMotion}
+          />
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-2.5 text-xs leading-relaxed text-muted">

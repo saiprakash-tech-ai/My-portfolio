@@ -1,4 +1,4 @@
-import { Suspense, lazy, useMemo } from 'react';
+import { useMemo } from 'react';
 import {
   StackScroll,
   type StackCard,
@@ -17,7 +17,6 @@ import { navigateToSection } from '../animations/gsapAnimations';
 import { KeywordHighlight } from '../animations/MotionPrimitives';
 import { PORTFOLIO_CONFIG } from '../config/portfolioData';
 
-const HeroAmbientParticles = lazy(() => import('../animations/HeroAmbientParticles'));
 
 const FREELANCE_MATCHBOX_COVER = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 720">
   <defs>
@@ -169,6 +168,7 @@ export function PracticeStackSection() {
 }
 
 interface MonographEditorialSectionProps {
+  heroReady?: boolean;
   onInquire: (subject: string) => void;
   onOpenResume?: () => void;
 }
@@ -191,6 +191,7 @@ const MARQUEE_SLASH_COLORS = [
 ] as const;
 
 export function MonographEditorialSection({
+  heroReady = true,
   onInquire,
   onOpenResume,
 }: MonographEditorialSectionProps) {
@@ -295,11 +296,6 @@ export function MonographEditorialSection({
 
   return (
     <div id="home" className="relative bg-canvas pt-14 sm:pt-16 overflow-x-clip">
-      {/* Lazy-loaded subtle animated gradient + ambient particle field */}
-      <Suspense fallback={null}>
-        <HeroAmbientParticles />
-      </Suspense>
-
       <div className="relative z-[2]">
         <Elias
           name={{ first: 'SAI', last: 'PRAKASH' }}
@@ -323,6 +319,7 @@ export function MonographEditorialSection({
           enableInkSpotlight={false}
           headingTag="h1"
           theme="light"
+          ready={heroReady}
           onBookLinkClick={handleBookLinkClick}
           onSocialLinkClick={handleSocialLinkClick}
         />

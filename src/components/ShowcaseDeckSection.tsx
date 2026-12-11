@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { ProjectDeck, type Project } from '@/components/ui/scroll-stacking-cards';
+import { navigateToSection } from '../animations/gsapAnimations';
 import { PORTFOLIO_CONFIG } from '../config/portfolioData';
 
 interface ShowcaseDeckSectionProps {
@@ -102,8 +103,7 @@ export function ShowcaseDeckSection({ onInquire }: ShowcaseDeckSectionProps) {
       return;
     }
     if (project.url.startsWith('#')) {
-      const target = document.getElementById(project.url.slice(1));
-      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      navigateToSection(project.url.slice(1), project.name);
     }
   };
 

@@ -43,6 +43,7 @@ export default function App() {
   const [prefillNonce, setPrefillNonce] = useState(0);
   const [transitionLabel, setTransitionLabel] = useState<string | null>(null);
   const [isDesktopPointer, setIsDesktopPointer] = useState(false);
+  const [heroReady, setHeroReady] = useState(reducedMotion);
   const mainRef = useRef<HTMLElement | null>(null);
   const [backendStatus, setBackendStatus] = useState<BackendStatus>({
     mode: 'frontend-preview',
@@ -74,7 +75,7 @@ export default function App() {
   }, [reducedMotion]);
 
   const handlePreloaderComplete = useCallback(() => {
-    // No-op hook kept stable for Preloader memoization
+    setHeroReady(true);
   }, []);
 
   const handleFreelanceInquiry = (subject: string) => {
@@ -133,6 +134,7 @@ export default function App() {
 
         <main id="main-content" ref={mainRef}>
           <MonographEditorialSection
+            heroReady={heroReady}
             onInquire={handleFreelanceInquiry}
             onOpenResume={() => setResumeOpen(true)}
           />

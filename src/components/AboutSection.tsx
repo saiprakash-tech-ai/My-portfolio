@@ -21,8 +21,9 @@ import {
   type AboutStatItem,
 } from '@/components/ui/about-us-section';
 import { MOTION_EXPO_OUT, navigateToSection } from '../animations/gsapAnimations';
-import { KeywordHighlight } from '../animations/MotionPrimitives';
+import { AnimatedCounter, KeywordHighlight } from '../animations/MotionPrimitives';
 import { PORTFOLIO_CONFIG } from '../config/portfolioData';
+import { usePrefersReducedMotion } from '../hooks/usePortfolioHooks';
 import type { SkillMasteryStatus } from '../types/portfolio';
 
 function getDomainIcon(categoryId: string) {
@@ -55,6 +56,7 @@ interface AboutSectionProps {
 
 export function AboutSection({ onInquire }: AboutSectionProps) {
   const { profile, skillCategories, projects, freelancing } = PORTFOLIO_CONFIG;
+  const reducedMotion = usePrefersReducedMotion();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | SkillMasteryStatus>('all');
 
@@ -364,7 +366,7 @@ export function AboutSection({ onInquire }: AboutSectionProps) {
                       {category.name}
                     </h4>
                     <span className="font-mono text-[11px] text-muted tabular-nums">
-                      {category.skills.length} skills
+                      <AnimatedCounter value={category.skills.length} reducedMotion={reducedMotion} /> skills
                     </span>
                   </div>
 

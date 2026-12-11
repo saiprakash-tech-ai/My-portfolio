@@ -196,6 +196,8 @@ export interface EliasProps {
   onBookLinkClick?: (book: EliasBook) => void
   /** Optional click handler for bottom shortcut/social links */
   onSocialLinkClick?: (link: EliasSocialLink) => void
+  /** External gate (e.g. page preloader exit) before masked hero reveal runs. Default: true */
+  ready?: boolean
   /** Extra classes for the outer wrapper */
   className?: string
 }
@@ -252,6 +254,7 @@ interface EliasContextValue {
   SHOW_CUSTOM_CURSOR: boolean
   ENABLE_INK_SPOTLIGHT: boolean
   HEADING_TAG: 'h1' | 'h2'
+  READY: boolean
   ON_BOOK_LINK_CLICK?: (book: EliasBook) => void
   ON_SOCIAL_LINK_CLICK?: (link: EliasSocialLink) => void
 }
@@ -1428,7 +1431,8 @@ const HeroSection = () => {
     SHOW_NAVBAR,
     SHOW_CUSTOM_CURSOR,
     ENABLE_INK_SPOTLIGHT,
-    HEADING_TAG
+    HEADING_TAG,
+    READY
   } = useElias()
 
   const [opened, setOpened] = useState(!SHOW_SPLASH)
@@ -1468,7 +1472,7 @@ const HeroSection = () => {
   const { delays, spotlight } = MOTION
   const depthActive = finePointer && !reduceMotion
   const spotActive = ENABLE_INK_SPOTLIGHT && depthActive && composition && spotReady
-  const started = opened || prefersReduced
+  const started = (opened && READY) || prefersReduced
   const cursorActive = SHOW_CUSTOM_CURSOR && finePointer && !prefersReduced
 
   const spotStyle = {
@@ -2199,6 +2203,7 @@ const Elias = ({
   theme = 'editorial',
   onBookLinkClick,
   onSocialLinkClick,
+  ready = true,
   className
 }: EliasProps) => {
   const value: EliasContextValue = {
@@ -2229,6 +2234,7 @@ const Elias = ({
     SHOW_CUSTOM_CURSOR: showCustomCursor,
     ENABLE_INK_SPOTLIGHT: enableInkSpotlight,
     HEADING_TAG: headingTag,
+    READY: ready,
     ON_BOOK_LINK_CLICK: onBookLinkClick,
     ON_SOCIAL_LINK_CLICK: onSocialLinkClick
   }
