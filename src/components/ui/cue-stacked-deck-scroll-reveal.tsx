@@ -16,6 +16,7 @@ import Lenis from "lenis";
 import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export type Tone = "1" | "2" | "3" | "4" | "5";
 
@@ -131,123 +132,130 @@ export function StackScroll({
     const stackEl = stackRef.current;
     if (!root || !stackEl || cards.length === 0) return;
 
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isNarrowViewport =
-      typeof window !== "undefined" &&
-      window.matchMedia("(max-width: 820px)").matches;
+    const mm = gsap.matchMedia(root);
 
-    let lenis: Lenis | null = null;
-    let rafId = 0;
+    mm.add(
+      {
+        isDesktop: "(min-width: 821px)",
+        isMobile: "(max-width: 820px)",
+        reduceMotion: "(prefers-reduced-motion: reduce)",
+      },
+      (context) => {
+        const { isMobile, reduceMotion } = context.conditions ?? {};
+        const cardEls = gsap.utils.toArray<HTMLElement>(".ss-card", stackEl);
+        const N = cardEls.length;
+        if (N === 0) return;
 
-    if (enableStandaloneLenis && !prefersReducedMotion && !isNarrowViewport) {
-      lenis = new Lenis({
-        duration: 1.0,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        smoothWheel: true,
-      });
-      lenis.on("scroll", ScrollTrigger.update);
-      const raf = (time: number) => {
-        lenis?.raf(time);
-        rafId = requestAnimationFrame(raf);
-      };
-      rafId = requestAnimationFrame(raf);
-    }
+        if (reduceMotion) {
+          cardEls.forEach((el) => {
+            gsap.set(el, { clearProps: "all" });
+          });
+          return;
+        }
 
-    const ctx = gsap.context(() => {
-      const cardEls = gsap.utils.toArray<HTMLElement>(".ss-card", stackEl);
-      const N = cardEls.length;
-      if (N === 0) return;
+        let lenis: Lenis | null = null;
+        let rafId = 0;
 
-      // Mobile & reduced-motion: zero scroll-pinning lag, clean responsive vertical card list
-      if (prefersReducedMotion || isNarrowViewport) {
-        cardEls.forEach((el) => {
-          gsap.set(el, { clearProps: "all" });
+        if (enableStandaloneLenis && !isMobile) {
+          lenis = new Lenis({
+            duration: 1.0,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+          });
+          lenis.on("scroll", ScrollTrigger.update);
+          const raf = (time: number) => {
+            lenis?.raf(time);
+            rafId = requestAnimationFrame(raf);
+          };
+          rafId = requestAnimationFrame(raf);
+        }
+
+        const peek = isMobile ? 20 : PEEK;
+        const scaleStep = isMobile ? 0.036 : SCALE_STEP;
+        const topOffset = (N - 1) * peek * 0.42;
+
+        cardEls.forEach((el, i) => {
+          gsap.set(el, {
+            zIndex: N - i,
+            yPercent: -50,
+            xPercent: -50,
+            y: i === 0 ? -topOffset : window.innerHeight * 1.1,
+            scale: 1 - i * scaleStep,
+            rotation: 0,
+            transformOrigin: "center center",
+            force3D: true,
+          });
         });
-        return;
-      }
 
-      const topOffset = (N - 1) * PEEK * 0.42;
-
-      cardEls.forEach((el, i) => {
-        gsap.set(el, {
-          zIndex: N - i,
-          yPercent: -50,
-          xPercent: -50,
-          y: i === 0 ? -topOffset : window.innerHeight * 1.12,
-          scale: 1 - i * SCALE_STEP,
-          rotation: 0,
-          transformOrigin: "center center",
-          force3D: true,
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: stackEl,
+            start: "top top",
+            end: () => `+=${Math.max(1, N - 1) * (isMobile ? 0.48 : 0.56) * window.innerHeight}`,
+            pin: true,
+            scrub: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
         });
-      });
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: stackEl,
-          start: "top top",
-          end: () => `+=${Math.max(1, N - 1) * 0.56 * window.innerHeight}`,
-          pin: true,
-          scrub: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      for (let i = 1; i < N; i++) {
-        tl.to(
-          cardEls[i],
-          {
-            y: -topOffset + i * (PEEK * 0.85),
-            duration: 0.55,
-            ease: "power2.out",
-          },
-          (i - 1) * 0.35,
-        );
-      }
-
-      const flyStart = Math.max(0.55, (N - 1) * 0.35 + 0.4);
-
-      for (let k = 0; k < N - 1; k++) {
-        const stepTime = flyStart + k * 0.85;
-
-        tl.to(
-          cardEls[k],
-          {
-            y: () => -window.innerHeight * 1.15,
-            x: () => -window.innerWidth * 0.12,
-            rotation: -16,
-            opacity: 0.15,
-            duration: 0.75,
-            ease: "power2.inOut",
-          },
-          stepTime,
-        );
-
-        for (let j = k + 1; j < N; j++) {
-          const depth = j - (k + 1);
+        for (let i = 1; i < N; i++) {
           tl.to(
-            cardEls[j],
+            cardEls[i],
             {
-              y: -topOffset + depth * (PEEK * 0.85),
-              scale: 1 - depth * SCALE_STEP,
+              y: -topOffset + i * (peek * 0.85),
+              duration: 0.55,
+              ease: "power2.out",
+            },
+            (i - 1) * 0.35,
+          );
+        }
+
+        const flyStart = Math.max(0.55, (N - 1) * 0.35 + 0.4);
+
+        for (let k = 0; k < N - 1; k++) {
+          const stepTime = flyStart + k * 0.85;
+
+          tl.to(
+            cardEls[k],
+            {
+              y: () => -window.innerHeight * 1.15,
+              x: () => -window.innerWidth * (isMobile ? 0.1 : 0.12),
+              rotation: isMobile ? -12 : -16,
+              opacity: 0.15,
               duration: 0.75,
               ease: "power2.inOut",
             },
             stepTime,
           );
+
+          for (let j = k + 1; j < N; j++) {
+            const depth = j - (k + 1);
+            tl.to(
+              cardEls[j],
+              {
+                y: -topOffset + depth * (peek * 0.85),
+                scale: 1 - depth * scaleStep,
+                duration: 0.75,
+                ease: "power2.inOut",
+              },
+              stepTime,
+            );
+          }
         }
-      }
-    }, root);
+
+        return () => {
+          if (rafId) cancelAnimationFrame(rafId);
+          if (lenis) lenis.destroy();
+        };
+      },
+    );
 
     const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 160);
 
     return () => {
       window.clearTimeout(refreshTimer);
-      ctx.revert();
-      if (rafId) cancelAnimationFrame(rafId);
-      if (lenis) lenis.destroy();
+      mm.revert();
     };
   }, [cards, enableStandaloneLenis]);
 
@@ -383,8 +391,9 @@ export function StackScroll({
           display: flex;
           flex-direction: column;
           justify-content: space-between;
-          padding: clamp(24px, 3.8vw, 48px);
-          gap: 18px;
+          padding: clamp(20px, 2.8vw, 40px);
+          gap: 14px;
+          min-height: 0;
         }
 
         .ss-eyebrow {
@@ -398,23 +407,24 @@ export function StackScroll({
 
         .ss-title {
           font-family: var(--font-display, ui-sans-serif, system-ui, sans-serif);
-          font-size: clamp(26px, 3.2vw, 44px);
+          font-size: clamp(20px, 2.5vw, 34px);
           font-weight: 700;
-          line-height: 1.06;
+          line-height: 1.12;
           letter-spacing: -0.025em;
-          margin: 10px 0 0;
+          margin: 8px 0 0;
         }
 
         .ss-body {
-          font-size: clamp(14px, 1.15vw, 16px);
-          line-height: 1.62;
+          font-size: clamp(13px, 1.05vw, 15px);
+          line-height: 1.56;
           color: var(--ss-card-muted);
           max-width: 44ch;
-          margin: 14px 0 0;
+          margin: 10px 0 0;
         }
 
         .ss-cta-row {
           display: flex;
+          flex-wrap: wrap;
           align-items: center;
           justify-content: space-between;
           gap: 12px;
@@ -473,36 +483,53 @@ export function StackScroll({
 
         @media (max-width: 820px) {
           .ss-stack {
-            height: auto;
-            min-height: 0;
-            padding: 16px 20px 44px;
-            overflow: visible;
-          }
-          .ss-stage {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            align-items: center;
+            height: 100svh;
+            min-height: 520px;
+            overflow: hidden;
           }
           .ss-card {
-            position: relative;
-            top: auto;
-            left: auto;
-            width: 100%;
-            max-width: 560px;
-            height: auto;
-            min-height: 0;
+            top: calc(50% + 22px);
+            width: min(92vw, 440px);
+            height: min(72svh, 480px);
+            min-height: 350px;
             grid-template-columns: 1fr;
-            grid-template-rows: 190px auto;
+            grid-template-rows: 40% 60%;
             border-radius: 20px;
-            will-change: auto;
           }
           .ss-media {
             order: -1;
           }
           .ss-copy {
-            padding: 20px;
-            gap: 14px;
+            padding: 16px 18px;
+            gap: 10px;
+            overflow: hidden;
+          }
+          .ss-eyebrow {
+            font-size: 10px;
+          }
+          .ss-title {
+            font-size: clamp(18px, 4.8vw, 23px);
+            margin-top: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+          }
+          .ss-body {
+            font-size: 12.5px;
+            line-height: 1.5;
+            margin-top: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+          }
+          .ss-cta-row {
+            padding-top: 10px;
+          }
+          .ss-cta {
+            padding: 8px 14px;
+            font-size: 12px;
           }
         }
 

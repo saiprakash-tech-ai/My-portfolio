@@ -13,13 +13,7 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react';
-import {
-  motion,
-  useInView,
-  useReducedMotion,
-  useSpring,
-  type Variants,
-} from 'motion/react';
+import { motion, useInView, useReducedMotion, useSpring } from 'motion/react';
 
 export type AboutAccentTone = 'teal' | 'coral' | 'blue' | 'indigo';
 
@@ -198,36 +192,11 @@ export function AboutUsSection({
   onCtaClick,
   className = '',
 }: AboutUsSectionProps) {
-  const sectionRef = useRef<HTMLDivElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const [imgError, setImgError] = useState(false);
 
-  const isInView = useInView(sectionRef, { once: true, amount: 0.08 });
   const isStatsInView = useInView(statsRef, { once: true, amount: 0.2 });
-
-  const containerVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: prefersReducedMotion ? 0 : 0.06,
-        delayChildren: prefersReducedMotion ? 0 : 0.04,
-      },
-    },
-  };
-
-  const itemVariants: Variants = {
-    hidden: { y: prefersReducedMotion ? 0 : 14, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        duration: prefersReducedMotion ? 0.01 : 0.38,
-        ease: [0.16, 1, 0.3, 1],
-      },
-    },
-  };
 
   const leftPillars = pillars.filter((item) => item.position === 'left');
   const rightPillars = pillars.filter((item) => item.position === 'right');
@@ -249,15 +218,10 @@ export function AboutUsSection({
   };
 
   return (
-    <div id={id} ref={sectionRef} className={`relative w-full text-ink ${className}`}>
-      <motion.div
-        className="relative z-10 mx-auto max-w-6xl"
-        initial="hidden"
-        animate={isInView ? 'visible' : 'hidden'}
-        variants={containerVariants}
-      >
+    <div id={id} className={`relative w-full text-ink ${className}`}>
+      <div className="relative z-10 mx-auto max-w-6xl">
         {/* Editorial Centered Header */}
-        <motion.div className="mb-8 flex flex-col items-center text-center sm:mb-10" variants={itemVariants}>
+        <div className="mb-8 flex flex-col items-center text-center sm:mb-10">
           <span className="mb-3 inline-flex items-center gap-2 font-mono text-xs tracking-wider text-work-blue">
             <Zap className="h-3.5 w-3.5 text-work-teal" aria-hidden="true" />
             {eyebrow}
@@ -268,37 +232,36 @@ export function AboutUsSection({
           >
             {title}
           </h2>
-          <motion.div
-            className="mt-4 h-[2px] w-24 origin-center rounded-full bg-gradient-to-r from-work-teal via-work-blue to-work-coral"
-            initial={{ scaleX: 0 }}
-            animate={isInView ? { scaleX: 1 } : { scaleX: 0 }}
-            transition={{ duration: prefersReducedMotion ? 0.01 : 0.55, delay: 0.12 }}
-          />
-        </motion.div>
+          <div className="mt-4 h-[2px] w-24 rounded-full bg-gradient-to-r from-work-teal via-work-blue to-work-coral" />
+        </div>
 
-        <motion.p
-          className="mx-auto mb-12 max-w-2xl text-center text-sm leading-relaxed text-muted sm:mb-14 sm:text-base"
-          variants={itemVariants}
-        >
+        <p className="mx-auto mb-10 max-w-2xl text-center text-sm leading-relaxed text-muted sm:mb-14 sm:text-base">
           {lead}
-        </motion.p>
+        </p>
 
         {/* Signature 3-Column Editorial Showcase */}
         <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-3 lg:gap-8">
           {/* Left Column Pillars */}
           <div className="space-y-8 sm:space-y-9">
-            {leftPillars.map((pillar) => (
+            {leftPillars.map((pillar, idx) => (
               <PillarItem
                 key={`left-${pillar.title}`}
                 pillar={pillar}
-                variants={itemVariants}
+                delay={idx * 0.06}
+                reducedMotion={Boolean(prefersReducedMotion)}
               />
             ))}
           </div>
 
           {/* Center Framed Visual Showcase */}
           <div className="order-first mb-2 flex items-center justify-center px-3 lg:order-none lg:mb-0 lg:px-2">
-            <motion.div className="relative w-full max-w-[290px] sm:max-w-[320px]" variants={itemVariants}>
+            <motion.div
+              className="relative w-full max-w-[290px] sm:max-w-[320px]"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.98 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 'some' }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            >
               {/* Offset architectural border frame */}
               <div
                 aria-hidden="true"
@@ -344,23 +307,21 @@ export function AboutUsSection({
 
           {/* Right Column Pillars */}
           <div className="space-y-8 sm:space-y-9">
-            {rightPillars.map((pillar) => (
+            {rightPillars.map((pillar, idx) => (
               <PillarItem
                 key={`right-${pillar.title}`}
                 pillar={pillar}
-                variants={itemVariants}
+                delay={idx * 0.06}
+                reducedMotion={Boolean(prefersReducedMotion)}
               />
             ))}
           </div>
         </div>
 
         {/* Verified Highlights & Counters Row */}
-        <motion.div
+        <div
           ref={statsRef}
-          className="mt-14 grid grid-cols-2 gap-4 sm:mt-16 sm:gap-5 lg:grid-cols-4"
-          initial="hidden"
-          animate={isStatsInView ? 'visible' : 'hidden'}
-          variants={containerVariants}
+          className="mt-12 grid grid-cols-2 gap-3.5 sm:mt-16 sm:gap-5 lg:grid-cols-4"
         >
           {stats.map((stat) => (
             <StatCounter
@@ -374,10 +335,10 @@ export function AboutUsSection({
               reducedMotion={Boolean(prefersReducedMotion)}
             />
           ))}
-        </motion.div>
+        </div>
 
         {/* Bottom Editorial CTA Banner */}
-        <div className="surface-card mt-12 flex flex-col items-start justify-between gap-5 rounded-2xl p-6 sm:mt-14 sm:p-8 md:flex-row md:items-center">
+        <div className="surface-card mt-12 flex flex-col items-start justify-between gap-5 rounded-2xl p-5 sm:mt-14 sm:p-8 md:flex-row md:items-center">
           <div className="max-w-xl">
             <h3 className="font-display text-lg font-semibold tracking-tight text-ink sm:text-2xl">
               {ctaTitle}
@@ -393,21 +354,28 @@ export function AboutUsSection({
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }
 
 interface PillarItemProps {
   pillar: AboutPillarItem;
-  variants: Variants;
+  delay: number;
+  reducedMotion: boolean;
 }
 
-function PillarItem({ pillar, variants }: PillarItemProps) {
+function PillarItem({ pillar, delay, reducedMotion }: PillarItemProps) {
   const tone = TONE_STYLES[pillar.tone ?? 'blue'];
 
   return (
-    <motion.div className="group flex flex-col" variants={variants}>
+    <motion.div
+      className="group flex flex-col"
+      initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 'some' }}
+      transition={{ duration: 0.4, delay, ease: [0.16, 1, 0.3, 1] }}
+    >
       <div className="mb-2 flex items-center gap-3.5">
         <div
           className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-hairline transition-colors duration-200 sm:h-11 sm:w-11 ${tone.iconBg} ${tone.iconText}`}
@@ -429,7 +397,7 @@ function PillarItem({ pillar, variants }: PillarItemProps) {
         </h3>
       </div>
 
-      <p className="pl-[54px] text-xs leading-relaxed text-muted sm:pl-[58px] sm:text-sm">
+      <p className="mt-1 text-xs leading-relaxed text-muted sm:mt-0 sm:pl-[58px] sm:text-sm">
         {pillar.description}
       </p>
     </motion.div>
@@ -456,15 +424,15 @@ function StatCounter({
   reducedMotion,
 }: StatCounterProps) {
   const styles = TONE_STYLES[tone];
-  const springValue = useSpring(0, { stiffness: 70, damping: 18 });
-  const [displayValue, setDisplayValue] = useState(0);
+  const springValue = useSpring(value, { stiffness: 70, damping: 18 });
+  const [displayValue, setDisplayValue] = useState(value);
 
   useEffect(() => {
-    if (!inView) return;
-    if (reducedMotion) {
+    if (!inView || reducedMotion) {
       setDisplayValue(value);
       return;
     }
+    springValue.jump(0);
     springValue.set(value);
   }, [inView, value, springValue, reducedMotion]);
 
@@ -477,20 +445,7 @@ function StatCounter({
   }, [springValue, reducedMotion]);
 
   return (
-    <motion.div
-      className="surface-card group flex flex-col items-center rounded-2xl p-4 text-center sm:p-6"
-      variants={{
-        hidden: { opacity: 0, y: reducedMotion ? 0 : 12 },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: {
-            duration: reducedMotion ? 0.01 : 0.35,
-            ease: [0.16, 1, 0.3, 1],
-          },
-        },
-      }}
-    >
+    <div className="surface-card group flex flex-col items-center rounded-2xl p-4 text-center sm:p-6">
       <div
         className={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-hairline transition-colors duration-200 sm:mb-4 sm:h-12 sm:w-12 ${styles.iconBg} ${styles.iconText}`}
       >
@@ -507,7 +462,7 @@ function StatCounter({
       <div
         className={`mt-3 h-[2px] w-10 rounded-full opacity-75 transition-all duration-300 group-hover:w-16 group-hover:opacity-100 sm:mt-4 ${styles.accentBar}`}
       />
-    </motion.div>
+    </div>
   );
 }
 

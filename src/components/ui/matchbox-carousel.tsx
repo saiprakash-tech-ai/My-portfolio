@@ -408,7 +408,7 @@ function layout(W: number, H: number, view: string) {
     P: bw * 1.16,
     x0: up ? W / 2 : W / 2 - slide / 2,
     y0: up ? -slide / 2 : 0,
-    cy: H * (up ? 0.45 : 0.46),
+    cy: H * (up ? 0.42 : 0.46),
     tilt,
     persp: Math.max(W, H) * 2.2,
     e: Math.max(1.5, m * 0.012),

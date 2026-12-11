@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertCircle,
-  CheckCircle2,
   FileText,
   Github,
   Linkedin,
   Mail,
   Send,
 } from 'lucide-react';
+import { MOTION_EXPO_OUT } from '../animations/gsapAnimations';
+import { KeywordHighlight } from '../animations/MotionPrimitives';
 import { PORTFOLIO_CONFIG } from '../config/portfolioData';
 import { submitContactMessage } from '../services/api';
 import type { BackendStatus } from '../types/portfolio';
@@ -28,6 +30,109 @@ interface FormErrors {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+interface FloatingInputProps {
+  id: string;
+  name: string;
+  label: string;
+  type?: string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+  multiline?: boolean;
+  rows?: number;
+}
+
+/**
+ * Floating-label form control with Selected Work teal focus glow and smooth elevation.
+ */
+function FloatingInput({
+  id,
+  name,
+  label,
+  type = 'text',
+  value,
+  onChange,
+  error,
+  multiline = false,
+  rows = 5,
+}: FloatingInputProps) {
+  const [focused, setFocused] = useState(false);
+  const floated = focused || value.trim().length > 0;
+
+  const sharedClasses = `contact-input-glow peer w-full rounded-xl border bg-canvas px-4 pt-5 pb-2.5 text-sm text-ink placeholder-transparent focus:outline-none ${
+    error ? 'border-work-coral/70' : 'border-hairline'
+  }`;
+
+  return (
+    <div className="relative">
+      {multiline ? (
+        <textarea
+          id={id}
+          name={name}
+          rows={rows}
+          required
+          value={value}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onChange={(e) => onChange(e.target.value)}
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-error` : undefined}
+          placeholder={label}
+          className={`${sharedClasses} resize-y`}
+        />
+      ) : (
+        <input
+          id={id}
+          name={name}
+          type={type}
+          required
+          value={value}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onChange={(e) => onChange(e.target.value)}
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-error` : undefined}
+          placeholder={label}
+          className={sharedClasses}
+        />
+      )}
+
+      <label
+        htmlFor={id}
+        className={`pointer-events-none absolute left-3.5 transition-all duration-200 ease-[cubic-bezier(0.19,1,0.22,1)] ${
+          floated
+            ? '-top-2.5 bg-canvas px-1.5 font-mono text-[11px] font-medium tracking-wide'
+            : multiline
+              ? 'top-3.5 text-sm text-muted/80'
+              : 'top-3.5 text-sm text-muted/80'
+        } ${
+          error
+            ? 'text-work-coral'
+            : focused
+              ? 'text-work-teal'
+              : floated
+                ? 'text-muted'
+                : 'text-muted/80'
+        }`}
+      >
+        {label}
+      </label>
+
+      {error && (
+        <motion.p
+          id={`${id}-error`}
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: MOTION_EXPO_OUT }}
+          className="mt-1.5 text-xs text-work-coral"
+        >
+          {error}
+        </motion.p>
+      )}
+    </div>
+  );
+}
 
 export function ContactSection({
   backendStatus,
@@ -126,19 +231,25 @@ export function ContactSection({
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="section-perf relative border-t border-hairline py-20 sm:py-28"
+      className="relative border-t border-hairline py-16 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           {/* Left Editorial Contact Panel (5 cols) */}
-          <div className="lg:col-span-5 flex flex-col justify-between gap-8">
+          <div
+            data-anim="reveal-section"
+            className="lg:col-span-5 flex flex-col justify-between gap-8"
+          >
             <div>
               <p className="font-mono text-xs tracking-wider text-work-coral">05. Contact</p>
               <h2
                 id="contact-heading"
                 className="mt-3 font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.08] tracking-tight text-ink"
               >
-                Let&apos;s Build Something Impactful
+                Let&apos;s Build Something{' '}
+                <KeywordHighlight tone="coral" variant="underline">
+                  Impactful
+                </KeywordHighlight>
               </h2>
               <p className="mt-4 text-sm sm:text-base leading-relaxed text-muted">
                 Open to custom freelancing projects, backend architecture discussions, applied AI
@@ -186,14 +297,14 @@ export function ContactSection({
               </div>
 
               <div className="flex items-center justify-between gap-4 py-4">
-                <span className="inline-flex items-center gap-2.5 text-muted">
+                <span className="inline-flex shrink-0 items-center gap-2.5 text-muted">
                   <Mail className="h-4 w-4 text-work-coral" aria-hidden="true" />
                   <span>Direct Email</span>
                 </span>
                 {profile.links.email ? (
                   <a
                     href={`mailto:${profile.links.email}`}
-                    className="font-medium text-work-coral transition-opacity hover:opacity-80"
+                    className="min-w-0 break-all text-right font-medium text-work-coral transition-opacity hover:opacity-80"
                   >
                     {profile.links.email}
                   </a>
@@ -215,9 +326,12 @@ export function ContactSection({
             </div>
           </div>
 
-          {/* Right Clean Contact Form (7 cols — Zero System Telemetry Banners) */}
-          <div className="surface-card lg:col-span-7 rounded-2xl p-6 sm:p-8">
-            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+          {/* Right Clean Contact Form (7 cols — Floating Labels, Focus Glow & Animated Success) */}
+          <div
+            data-anim="reveal-section"
+            className="surface-card lg:col-span-7 rounded-2xl p-5 sm:p-8"
+          >
+            <form onSubmit={handleSubmit} noValidate className="space-y-6">
               <div className="hidden" aria-hidden="true">
                 <label htmlFor="contact-website">Leave this field blank</label>
                 <input
@@ -231,130 +345,109 @@ export function ContactSection({
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="contact-name" className="block text-xs font-medium text-ink">
-                    Full Name
-                  </label>
-                  <input
-                    id="contact-name"
-                    name="fullName"
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => {
-                      setFullName(e.target.value);
-                      if (errors.fullName) setErrors((p) => ({ ...p, fullName: undefined }));
-                    }}
-                    aria-invalid={!!errors.fullName}
-                    aria-describedby={errors.fullName ? 'contact-name-error' : undefined}
-                    placeholder="Your name"
-                    className="mt-2 w-full rounded-xl border border-hairline bg-canvas px-4 py-3 text-sm text-ink placeholder:text-muted/60 transition-colors focus:border-work-teal focus:outline-none"
-                  />
-                  {errors.fullName && (
-                    <p id="contact-name-error" className="mt-1.5 text-xs text-work-coral">
-                      {errors.fullName}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="contact-email" className="block text-xs font-medium text-ink">
-                    Email Address
-                  </label>
-                  <input
-                    id="contact-email"
-                    name="email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (errors.email) setErrors((p) => ({ ...p, email: undefined }));
-                    }}
-                    aria-invalid={!!errors.email}
-                    aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                    placeholder="you@example.com"
-                    className="mt-2 w-full rounded-xl border border-hairline bg-canvas px-4 py-3 text-sm text-ink placeholder:text-muted/60 transition-colors focus:border-work-teal focus:outline-none"
-                  />
-                  {errors.email && (
-                    <p id="contact-email-error" className="mt-1.5 text-xs text-work-coral">
-                      {errors.email}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="contact-subject" className="block text-xs font-medium text-ink">
-                  Subject
-                </label>
-                <input
-                  id="contact-subject"
-                  name="subject"
-                  type="text"
-                  required
-                  value={subject}
-                  onChange={(e) => {
-                    setSubject(e.target.value);
-                    if (errors.subject) setErrors((p) => ({ ...p, subject: undefined }));
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <FloatingInput
+                  id="contact-name"
+                  name="fullName"
+                  label="Full Name"
+                  value={fullName}
+                  onChange={(val) => {
+                    setFullName(val);
+                    if (errors.fullName) setErrors((p) => ({ ...p, fullName: undefined }));
                   }}
-                  aria-invalid={!!errors.subject}
-                  aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
-                  placeholder="Custom freelancing project, backend engineering, or research"
-                  className="mt-2 w-full rounded-xl border border-hairline bg-canvas px-4 py-3 text-sm text-ink placeholder:text-muted/60 transition-colors focus:border-work-teal focus:outline-none"
+                  error={errors.fullName}
                 />
-                {errors.subject && (
-                  <p id="contact-subject-error" className="mt-1.5 text-xs text-work-coral">
-                    {errors.subject}
-                  </p>
-                )}
-              </div>
 
-              <div>
-                <label htmlFor="contact-message" className="block text-xs font-medium text-ink">
-                  Message
-                </label>
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  rows={5}
-                  required
-                  value={message}
-                  onChange={(e) => {
-                    setMessage(e.target.value);
-                    if (errors.message) setErrors((p) => ({ ...p, message: undefined }));
+                <FloatingInput
+                  id="contact-email"
+                  name="email"
+                  label="Email Address"
+                  type="email"
+                  value={email}
+                  onChange={(val) => {
+                    setEmail(val);
+                    if (errors.email) setErrors((p) => ({ ...p, email: undefined }));
                   }}
-                  aria-invalid={!!errors.message}
-                  aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                  placeholder="Share your project scope, timeline, or question..."
-                  className="mt-2 w-full resize-y rounded-xl border border-hairline bg-canvas px-4 py-3 text-sm text-ink placeholder:text-muted/60 transition-colors focus:border-work-teal focus:outline-none"
+                  error={errors.email}
                 />
-                {errors.message && (
-                  <p id="contact-message-error" className="mt-1.5 text-xs text-work-coral">
-                    {errors.message}
-                  </p>
-                )}
               </div>
 
-              {submitFeedback && (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className={`flex items-start gap-2.5 rounded-xl border p-4 text-xs sm:text-sm text-ink ${
-                    submitFeedback.type === 'success'
-                      ? 'border-work-teal/45 bg-work-teal/10'
-                      : 'border-work-coral/45 bg-work-coral/10'
-                  }`}
-                >
-                  {submitFeedback.type === 'success' ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-work-teal" />
-                  ) : (
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-work-coral" />
-                  )}
-                  <p>{submitFeedback.text}</p>
-                </div>
-              )}
+              <FloatingInput
+                id="contact-subject"
+                name="subject"
+                label="Subject"
+                value={subject}
+                onChange={(val) => {
+                  setSubject(val);
+                  if (errors.subject) setErrors((p) => ({ ...p, subject: undefined }));
+                }}
+                error={errors.subject}
+              />
+
+              <FloatingInput
+                id="contact-message"
+                name="message"
+                label="Message"
+                multiline
+                rows={5}
+                value={message}
+                onChange={(val) => {
+                  setMessage(val);
+                  if (errors.message) setErrors((p) => ({ ...p, message: undefined }));
+                }}
+                error={errors.message}
+              />
+
+              <AnimatePresence mode="wait">
+                {submitFeedback && (
+                  <motion.div
+                    key={submitFeedback.type + submitFeedback.text}
+                    role="status"
+                    aria-live="polite"
+                    initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                    transition={{ duration: 0.35, ease: MOTION_EXPO_OUT }}
+                    className={`flex items-start gap-3 rounded-xl border p-4 text-xs sm:text-sm text-ink ${
+                      submitFeedback.type === 'success'
+                        ? 'border-work-teal/55 bg-work-teal/12'
+                        : 'border-work-coral/50 bg-work-coral/12'
+                    }`}
+                  >
+                    {submitFeedback.type === 'success' ? (
+                      <motion.div
+                        initial={{ scale: 0.6, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ type: 'spring', stiffness: 380, damping: 20 }}
+                        className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#80b3ad]/20 text-work-teal"
+                      >
+                        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
+                          <motion.path
+                            d="M5 13l4 4L19 7"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            initial={{ pathLength: 0 }}
+                            animate={{ pathLength: 1 }}
+                            transition={{ duration: 0.48, delay: 0.1, ease: MOTION_EXPO_OUT }}
+                          />
+                        </svg>
+                      </motion.div>
+                    ) : (
+                      <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-work-coral" />
+                    )}
+                    <div className="space-y-1">
+                      {submitFeedback.type === 'success' && (
+                        <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-work-teal">
+                          Message Received
+                        </p>
+                      )}
+                      <p>{submitFeedback.text}</p>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               <div className="flex flex-wrap items-center justify-end pt-1">
                 <MagneticButton

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -9,7 +9,7 @@
       content="Portfolio of Ch. Sai Prakash, System Engineer and Java Backend Engineer at Tata Consultancy Services, Custom Freelance Developer, pursuing M.Tech in Computer Science & Engineering."
     />
     <meta name="author" content="Ch. Sai Prakash" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#FAFAFA" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -68,16 +68,12 @@
       }
     </script>
 
-    <!-- Prevent theme flash before React mounts -->
+    <!-- Ensure light-only mode and clear any legacy dark-mode preference -->
     <script>
       (function () {
         try {
-          var stored = localStorage.getItem('sp-theme');
-          if (stored === 'light') {
-            document.documentElement.classList.remove('dark');
-          } else {
-            document.documentElement.classList.add('dark');
-          }
+          document.documentElement.classList.remove('dark');
+          localStorage.removeItem('sp-theme');
         } catch (e) {}
       })();
     </script>

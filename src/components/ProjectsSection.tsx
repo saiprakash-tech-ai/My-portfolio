@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
 import { ArrowUpRight, ExternalLink, Github, Layers, X } from 'lucide-react';
+import { KeywordHighlight, TiltProjectCard } from '../animations/MotionPrimitives';
 import { PORTFOLIO_CONFIG } from '../config/portfolioData';
+import { usePrefersReducedMotion } from '../hooks/usePortfolioHooks';
 import type { ProjectCategory, ProjectItem } from '../types/portfolio';
 
 const CATEGORIES: { id: ProjectCategory; label: string }[] = [
@@ -94,37 +96,87 @@ function getCardPalette(projectId: string, isFilteredSingle: boolean): CardPalet
   }
 }
 
-function ProjectCardVisual({ project }: { project: ProjectItem }) {
+function ProjectCardVisual({
+  project,
+  reducedMotion,
+}: {
+  project: ProjectItem;
+  reducedMotion: boolean;
+}) {
   const [failed, setFailed] = useState(false);
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: frameRef,
+    offset: ['start end', 'end start'],
+  });
+  const parallaxY = useTransform(scrollYProgress, [0, 1], reducedMotion ? [0, 0] : [-12, 12]);
+
+  const hoverOverlay = (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col justify-end bg-gradient-to-t from-[#09090B]/95 via-[#09090B]/78 to-transparent p-4 opacity-0 translate-y-3 transition-all duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="truncate font-display text-xs sm:text-sm font-semibold text-white">
+          {project.title}
+        </p>
+        <span className="shrink-0 font-mono text-[10px] font-semibold text-[#80b3ad]">
+          Inspect →
+        </span>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {project.techStack.slice(0, 4).map((tech) => (
+          <span
+            key={tech}
+            className="rounded border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-zinc-200"
+          >
+            {tech}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
 
   if (project.visualType === 'image' && project.coverImage && !failed) {
     return (
-      <div className="relative h-full w-full overflow-hidden rounded-t-2xl border-x border-t border-black/15 bg-[#09090B] shadow-xl">
-        <img
+      <div
+        ref={frameRef}
+        className="relative h-full w-full overflow-hidden rounded-t-2xl border-x border-t border-black/15 bg-[#09090B] shadow-xl"
+      >
+        <motion.img
           src={project.coverImage}
           alt={`Architectural preview for ${project.title}`}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
-          className="h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+          style={{ y: parallaxY }}
+          className="h-[114%] -mt-[7%] w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-[1.07] will-change-transform"
         />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent"
         />
+        {hoverOverlay}
       </div>
     );
   }
 
   if (project.visualType === 'keystroke-svg') {
     return (
-      <div className="flex h-full w-full flex-col justify-between rounded-t-2xl border-x border-t border-black/15 bg-[#09090B]/92 p-5 shadow-xl">
+      <div
+        ref={frameRef}
+        className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-t-2xl border-x border-t border-black/15 bg-[#09090B]/92 p-5 shadow-xl"
+      >
         <div className="flex items-center justify-between font-mono text-[10px] text-[#3c9bf2]">
           <span>CADENCE SIGNATURE</span>
           <span className="text-[#80b3ad]">DWELL / FLIGHT</span>
         </div>
-        <svg viewBox="0 0 360 110" className="my-2 w-full" aria-hidden="true">
+        <svg
+          viewBox="0 0 360 110"
+          className="my-2 w-full transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-[1.04]"
+          aria-hidden="true"
+        >
           <path
             d="M 10 82 Q 46 34, 82 64 T 156 42 T 232 68 T 308 32 T 352 60"
             fill="none"
@@ -146,22 +198,26 @@ function ProjectCardVisual({ project }: { project: ProjectItem }) {
             />
           ))}
         </svg>
+        {hoverOverlay}
       </div>
     );
   }
 
   return (
-    <div className="flex h-full w-full flex-col justify-between rounded-t-2xl border-x border-t border-white/15 bg-[#09090B]/92 p-5 shadow-xl">
-      <div className="flex items-center justify-between font-mono text-[10px] text-[#80b3ad]">
+    <div
+      ref={frameRef}
+      className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-t-2xl border-x border-t border-white/15 bg-[#09090B]/92 p-4 sm:p-5 shadow-xl"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-[#80b3ad]">
         <span>NLP MODERATION PIPELINE</span>
         <span className="text-[#f48c68]">MULTI-LABEL SCORING</span>
       </div>
-      <div className="my-2 grid grid-cols-3 gap-2.5">
+      <div className="my-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-2.5 transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-[1.02]">
         {project.architectureStages.slice(0, 3).map((stage, i) => {
           const stepColor =
             i === 0 ? 'text-[#80b3ad]' : i === 1 ? 'text-[#3c9bf2]' : 'text-[#f48c68]';
           return (
-            <div key={stage.label} className="rounded-xl border border-white/10 bg-[#141418] p-3">
+            <div key={stage.label} className="rounded-xl border border-white/10 bg-[#141418] p-2.5 sm:p-3">
               <span className={`font-mono text-[10px] font-semibold ${stepColor}`}>0{i + 1}</span>
               <p className="mt-1 font-display text-xs font-semibold text-[#FAFAFA]">
                 {stage.label}
@@ -171,12 +227,14 @@ function ProjectCardVisual({ project }: { project: ProjectItem }) {
           );
         })}
       </div>
+      {hoverOverlay}
     </div>
   );
 }
 
 export function ProjectsSection() {
   const { projects } = PORTFOLIO_CONFIG;
+  const reducedMotion = usePrefersReducedMotion();
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
@@ -198,18 +256,28 @@ export function ProjectsSection() {
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="section-perf relative border-t border-hairline py-20 sm:py-28"
+      className="relative border-t border-hairline py-16 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         {/* Editorial Header */}
-        <div className="mb-10 flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+        <div
+          data-anim="reveal-section"
+          className="mb-10 flex flex-col items-start justify-between gap-6 md:flex-row md:items-end"
+        >
           <div className="max-w-2xl">
             <p className="font-mono text-xs tracking-wider text-work-teal">02. Selected Work</p>
             <h2
               id="projects-heading"
               className="mt-3 font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.08] tracking-tight text-ink"
             >
-              Applied AI, Backend &amp; Research Projects
+              <KeywordHighlight tone="teal" variant="underline">
+                Applied AI
+              </KeywordHighlight>
+              , Backend &amp;{' '}
+              <KeywordHighlight tone="coral" variant="sweep">
+                Research
+              </KeywordHighlight>{' '}
+              Projects
             </h2>
             <p className="mt-3 text-sm sm:text-base text-muted">
               Each system highlights real architecture, design trade-offs, and transparent scope.
@@ -249,15 +317,17 @@ export function ProjectsSection() {
           })}
         </div>
 
-        {/* Signature Solid-Color Matte Bento Grid (Portfolio 9 Reference) */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
+        {/* Signature Solid-Color Matte Bento Grid with 3D Tilt & Hover Overlay Reveal */}
+        <div data-anim="stagger-group" className="grid grid-cols-1 gap-6 md:grid-cols-12">
           {filteredProjects.map((project, index) => {
             const palette = getCardPalette(project.id, filteredProjects.length === 1);
             const isFlagshipWide = palette.span === 'md:col-span-12';
 
             return (
-              <article
+              <TiltProjectCard
                 key={project.id}
+                disabled={reducedMotion}
+                maxTilt={isFlagshipWide ? 3.5 : 5.5}
                 onClick={() => setSelectedProject(project)}
                 role="button"
                 tabIndex={0}
@@ -267,8 +337,8 @@ export function ProjectsSection() {
                     setSelectedProject(project);
                   }
                 }}
-                aria-label={`Open case study for ${project.title}`}
-                className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[1.75rem] border ${palette.border} ${palette.bg} ${palette.span} transition-transform duration-200 ease-out hover:-translate-y-1 ${
+                ariaLabel={`Open case study for ${project.title}`}
+                className={`group flex cursor-pointer flex-col justify-between overflow-hidden rounded-[1.75rem] border ${palette.border} ${palette.bg} ${palette.span} transition-shadow duration-300 hover:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)] ${
                   isFlagshipWide
                     ? 'min-h-[380px] sm:min-h-[410px] md:flex-row'
                     : 'min-h-[420px] sm:min-h-[450px]'
@@ -276,7 +346,7 @@ export function ProjectsSection() {
               >
                 {/* Card Header Content */}
                 <div
-                  className={`relative z-10 flex flex-col justify-between gap-4 p-7 sm:p-8 ${
+                  className={`relative z-10 flex flex-col justify-between gap-4 p-5 sm:p-8 ${
                     isFlagshipWide ? 'md:w-[54%] md:p-10' : ''
                   }`}
                 >
@@ -293,7 +363,7 @@ export function ProjectsSection() {
                     </div>
 
                     <h3
-                      className={`font-display text-2xl font-bold leading-tight tracking-tight sm:text-[1.75rem] ${palette.titleColor}`}
+                      className={`font-display text-xl font-bold leading-tight tracking-tight sm:text-[1.75rem] ${palette.titleColor}`}
                     >
                       {project.title}
                     </h3>
@@ -310,15 +380,17 @@ export function ProjectsSection() {
 
                 {/* Card Media / Blueprint Visual */}
                 <div
-                  className={`relative z-10 px-6 pt-2 ${
+                  className={`relative z-10 px-4 pt-2 sm:px-6 ${
                     isFlagshipWide
-                      ? 'h-[230px] md:h-auto md:w-[46%] md:px-0 md:pr-8 md:pt-8'
-                      : 'mt-auto h-[185px] sm:h-[210px]'
+                      ? 'h-[220px] md:h-auto md:w-[46%] md:px-0 md:pr-8 md:pt-8'
+                      : project.visualType === 'image'
+                        ? 'mt-auto h-[195px] sm:h-[210px]'
+                        : 'mt-auto min-h-[185px] sm:h-[210px]'
                   }`}
                 >
-                  <ProjectCardVisual project={project} />
+                  <ProjectCardVisual project={project} reducedMotion={reducedMotion} />
                 </div>
-              </article>
+              </TiltProjectCard>
             );
           })}
         </div>
@@ -335,7 +407,7 @@ export function ProjectsSection() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 sm:p-6"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-6"
           >
             <motion.div
               initial={{ opacity: 0, y: 14, scale: 0.98 }}
@@ -343,7 +415,7 @@ export function ProjectsSection() {
               exit={{ opacity: 0, y: 10, scale: 0.98 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="surface-card max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-canvas p-6 sm:p-8"
+              className="surface-card max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-canvas p-5 sm:p-8"
             >
               <div className="flex items-start justify-between gap-4 border-b border-hairline pb-5">
                 <div>

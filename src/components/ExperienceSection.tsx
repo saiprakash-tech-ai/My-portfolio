@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
+import { KeywordHighlight } from '../animations/MotionPrimitives';
 import { PORTFOLIO_CONFIG } from '../config/portfolioData';
 import type { CertificationItem } from '../types/portfolio';
 
@@ -90,11 +91,11 @@ export function ExperienceSection() {
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      className="section-perf relative border-t border-hairline py-20 sm:py-28"
+      className="relative border-t border-hairline py-16 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         {/* Section Header */}
-        <div className="mb-12 max-w-3xl sm:mb-14">
+        <div data-anim="reveal-section" className="mb-12 max-w-3xl sm:mb-14">
           <p className="font-mono text-xs tracking-wider text-work-blue">
             04. Experience, Research &amp; Education
           </p>
@@ -102,7 +103,10 @@ export function ExperienceSection() {
             id="experience-heading"
             className="mt-3 font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.08] tracking-tight text-ink"
           >
-            Production Engineering &amp; Postgraduate Research
+            Production Engineering &amp;{' '}
+            <KeywordHighlight tone="blue" variant="underline">
+              Postgraduate Research
+            </KeywordHighlight>
           </h2>
         </div>
 
@@ -217,7 +221,7 @@ export function ExperienceSection() {
         </div>
 
         {/* Part B: Ongoing M.Tech Research Spotlight (Selected Work Coral + Teal) */}
-        <div id="research" className="mt-20 border-t border-hairline pt-16">
+        <div id="research" data-anim="reveal-section" className="mt-20 border-t border-hairline pt-16">
           <div className="mb-8 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
               <p className="font-mono text-xs font-medium text-work-coral">
@@ -230,16 +234,16 @@ export function ExperienceSection() {
             <span className="font-mono text-xs text-work-teal">{research.program}</span>
           </div>
 
-          <div className="surface-card rounded-2xl p-6 sm:p-8">
+          <div className="surface-card rounded-2xl p-5 sm:p-8">
             <p className="max-w-3xl text-sm sm:text-base leading-relaxed text-muted">
               {research.objective}
             </p>
 
-            {/* Interactive 5-stage Hybrid CNN-Transformer Signal Flow */}
-            <div className="mt-7 overflow-x-auto pb-2">
+            {/* Interactive 5-stage Hybrid CNN-Transformer Signal Flow (identical visual on desktop & mobile) */}
+            <div className="mt-6 overflow-x-auto rounded-xl border border-hairline/70 bg-canvas/50 px-2 py-2 sm:mt-7 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:pb-2">
               <svg
                 viewBox="0 0 920 120"
-                className="min-w-[660px] w-full text-ink"
+                className="min-w-[560px] w-full text-ink sm:min-w-[660px]"
                 role="img"
                 aria-label="Interactive Hybrid CNN-Transformer adversarial evaluation pipeline"
               >
@@ -308,7 +312,7 @@ export function ExperienceSection() {
               </svg>
             </div>
 
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="mt-5 flex flex-wrap gap-1.5 sm:mt-3">
               {RESEARCH_STAGES.map((stage, index) => {
                 const active = selectedStageId === stage.id;
                 return (
@@ -367,10 +371,15 @@ export function ExperienceSection() {
         </div>
 
         {/* Part C: Verified Education (Indigo) & Certification (Teal) */}
-        <div id="education" className="mt-16 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div
+          id="education"
+          data-anim="stagger-group"
+          className="mt-16 grid grid-cols-1 gap-6 lg:grid-cols-12"
+        >
           {verifiedEducation.map((edu) => (
             <div
               key={edu.id}
+              data-anim="stagger-item"
               className="surface-card lg:col-span-6 flex flex-col justify-between rounded-2xl p-6 sm:p-7"
             >
               <div>
@@ -400,6 +409,7 @@ export function ExperienceSection() {
           {certifications.map((cert) => (
             <article
               key={cert.id}
+              data-anim="stagger-item"
               className="surface-card lg:col-span-6 flex flex-col justify-between rounded-2xl p-6 sm:p-7"
             >
               <div>
@@ -418,8 +428,8 @@ export function ExperienceSection() {
                 <p className="mt-2 text-sm leading-relaxed text-muted">{cert.credentialSummary}</p>
               </div>
 
-              <div className="mt-5 flex items-center justify-between gap-4 border-t border-hairline pt-4">
-                <p className="truncate font-mono text-xs text-muted">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
+                <p className="min-w-0 truncate font-mono text-xs text-muted">
                   {cert.skillsCovered.join(' · ')}
                 </p>
                 <div className="flex shrink-0 items-center gap-3">
@@ -459,7 +469,7 @@ export function ExperienceSection() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setActiveCert(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-4"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -467,12 +477,12 @@ export function ExperienceSection() {
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
-              className="surface-card w-full max-w-xl rounded-2xl bg-canvas p-6 sm:p-8"
+              className="surface-card w-full max-w-xl rounded-2xl bg-canvas p-5 sm:p-8"
             >
               <div className="flex items-start justify-between gap-4 border-b border-hairline pb-4">
                 <div>
                   <p className="font-mono text-xs text-muted">{activeCert.issuer}</p>
-                  <h3 id="cert-modal-title" className="mt-1 font-display text-2xl font-bold text-ink">
+                  <h3 id="cert-modal-title" className="mt-1 font-display text-xl sm:text-2xl font-bold text-ink">
                     {activeCert.title}
                   </h3>
                 </div>
@@ -480,13 +490,13 @@ export function ExperienceSection() {
                   type="button"
                   onClick={() => setActiveCert(null)}
                   aria-label="Close certificate preview"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-hairline bg-surface text-muted hover:text-ink"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-hairline bg-surface text-muted hover:text-ink"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
-              <div className="mt-6 rounded-xl border border-hairline bg-surface p-7 text-center">
+              <div className="mt-5 rounded-xl border border-hairline bg-surface p-5 sm:mt-6 sm:p-7 text-center">
                 <p className="font-mono text-[11px] tracking-[0.2em] text-muted">
                   CERTIFICATE OF COMPLETION
                 </p>

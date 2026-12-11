@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Award,
   Briefcase,
   Code2,
   Compass,
   Cpu,
+  Database,
   FlaskConical,
+  GitBranch,
   Layers,
   ShieldCheck,
   Sparkles,
@@ -17,8 +20,20 @@ import {
   type AboutPillarItem,
   type AboutStatItem,
 } from '@/components/ui/about-us-section';
+import { MOTION_EXPO_OUT, navigateToSection } from '../animations/gsapAnimations';
+import { KeywordHighlight } from '../animations/MotionPrimitives';
 import { PORTFOLIO_CONFIG } from '../config/portfolioData';
 import type { SkillMasteryStatus } from '../types/portfolio';
+
+function getDomainIcon(categoryId: string) {
+  const lower = categoryId.toLowerCase();
+  if (lower.includes('ai') || lower.includes('ml')) return Cpu;
+  if (lower.includes('data') || lower.includes('db') || lower.includes('sql')) return Database;
+  if (lower.includes('research')) return FlaskConical;
+  if (lower.includes('tool') || lower.includes('cloud') || lower.includes('dev')) return GitBranch;
+  if (lower.includes('web') || lower.includes('front')) return Code2;
+  return Terminal;
+}
 
 function getDomainAccentClass(categoryId: string): string {
   const lower = categoryId.toLowerCase();
@@ -141,11 +156,23 @@ export function AboutSection({ onInquire }: AboutSectionProps) {
     ];
   }, [projects.length, skillCategories, freelancing.services.length]);
 
+  const marqueeSkills = useMemo(() => {
+    const flat = skillCategories.flatMap((cat) =>
+      cat.skills.map((skill) => ({
+        name: skill.name,
+        categoryId: cat.id,
+        status: skill.status,
+      })),
+    );
+    const midpoint = Math.ceil(flat.length / 2);
+    return {
+      rowA: flat.slice(0, midpoint),
+      rowB: flat.slice(midpoint),
+    };
+  }, [skillCategories]);
+
   const handleExploreWork = () => {
-    document.getElementById('projects')?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
+    navigateToSection('projects', 'Projects');
   };
 
   const handleContactCta = () => {
@@ -153,17 +180,14 @@ export function AboutSection({ onInquire }: AboutSectionProps) {
       onInquire('Custom Software or Collaboration Inquiry');
       return;
     }
-    document.getElementById('contact')?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
+    navigateToSection('contact', 'Contact');
   };
 
   return (
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="section-perf relative py-20 sm:py-28"
+      className="relative py-16 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         {/* 3-Column Editorial About Showcase + Verified Counters + CTA */}
@@ -193,7 +217,7 @@ export function AboutSection({ onInquire }: AboutSectionProps) {
         />
 
         {/* Interactive Technical Stack Matrix (Verified Demonstrated vs. Learning) */}
-        <div className="mt-16 border-t border-hairline pt-14">
+        <div data-anim="reveal-section" className="mt-16 border-t border-hairline pt-14">
           <div className="surface-card rounded-2xl p-6 sm:p-8">
             <div className="flex flex-col gap-4 border-b border-hairline pb-5 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -201,7 +225,9 @@ export function AboutSection({ onInquire }: AboutSectionProps) {
                   Verified Capabilities Matrix
                 </p>
                 <h3 className="mt-1.5 font-display text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-                  Technical Stack
+                  <KeywordHighlight tone="teal" variant="underline">
+                    Technical Stack
+                  </KeywordHighlight>
                 </h3>
                 <p className="mt-1 text-xs text-muted">
                   Honest separation between demonstrated foundations and active exploration.
@@ -237,6 +263,53 @@ export function AboutSection({ onInquire }: AboutSectionProps) {
                     </button>
                   );
                 })}
+              </div>
+            </div>
+
+            {/* Infinite Dual-Row Skill Icon Marquee (GPU-composited, pauses on hover) */}
+            <div
+              aria-label="Scrolling overview of core technical skills"
+              className="relative mt-5 overflow-hidden rounded-xl border border-hairline bg-canvas/70 py-3.5"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-canvas to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-canvas to-transparent"
+              />
+              <div className="space-y-2.5">
+                <div className="animate-marquee flex items-center gap-2.5">
+                  {[...marqueeSkills.rowA, ...marqueeSkills.rowA].map((item, idx) => {
+                    const Icon = getDomainIcon(item.categoryId);
+                    const accent = getDomainAccentClass(item.categoryId);
+                    return (
+                      <span
+                        key={`row-a-${item.name}-${idx}`}
+                        className="inline-flex items-center gap-2 rounded-lg border border-hairline bg-surface px-3 py-1.5 font-mono text-xs text-ink whitespace-nowrap"
+                      >
+                        <Icon className={`h-3.5 w-3.5 shrink-0 ${accent}`} aria-hidden="true" />
+                        <span>{item.name}</span>
+                      </span>
+                    );
+                  })}
+                </div>
+                <div className="animate-marquee-reverse flex items-center gap-2.5">
+                  {[...marqueeSkills.rowB, ...marqueeSkills.rowB].map((item, idx) => {
+                    const Icon = getDomainIcon(item.categoryId);
+                    const accent = getDomainAccentClass(item.categoryId);
+                    return (
+                      <span
+                        key={`row-b-${item.name}-${idx}`}
+                        className="inline-flex items-center gap-2 rounded-lg border border-hairline bg-surface px-3 py-1.5 font-mono text-xs text-ink whitespace-nowrap"
+                      >
+                        <Icon className={`h-3.5 w-3.5 shrink-0 ${accent}`} aria-hidden="true" />
+                        <span>{item.name}</span>
+                      </span>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
@@ -296,29 +369,47 @@ export function AboutSection({ onInquire }: AboutSectionProps) {
                   </div>
 
                   <ul className="divide-y divide-hairline border-t border-hairline">
-                    {category.skills.map((skill) => {
+                    {category.skills.map((skill, skillIdx) => {
                       const isDemonstrated = skill.status === 'demonstrated';
                       return (
-                        <li
-                          key={skill.name}
-                          className="group flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-                        >
-                          <div className="min-w-0">
-                            <span className="text-sm font-semibold text-ink">
-                              {skill.name}
-                            </span>
-                            <span className="mx-2 hidden text-hairline sm:inline">·</span>
-                            <span className="block text-xs text-muted sm:inline">
-                              {skill.context}
+                        <li key={skill.name} className="group py-3">
+                          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                            <div className="min-w-0">
+                              <span className="text-sm font-semibold text-ink">
+                                {skill.name}
+                              </span>
+                              <span className="mx-2 hidden text-hairline sm:inline">·</span>
+                              <span className="block text-xs text-muted sm:inline">
+                                {skill.context}
+                              </span>
+                            </div>
+                            <span
+                              className={`shrink-0 font-mono text-[11px] font-medium whitespace-nowrap ${
+                                isDemonstrated ? 'text-work-teal' : 'text-work-coral'
+                              }`}
+                            >
+                              {isDemonstrated ? 'Demonstrated' : 'Learning'}
                             </span>
                           </div>
-                          <span
-                            className={`shrink-0 font-mono text-[11px] font-medium whitespace-nowrap ${
-                              isDemonstrated ? 'text-work-teal' : 'text-work-coral'
-                            }`}
+                          {/* Qualitative animated mastery sweep bar (no fabricated numeric percentages) */}
+                          <div
+                            aria-hidden="true"
+                            className="mt-2 h-[2px] w-full overflow-hidden rounded-full bg-hairline/70"
                           >
-                            {isDemonstrated ? 'Demonstrated' : 'Learning'}
-                          </span>
+                            <motion.div
+                              initial={{ scaleX: 0 }}
+                              whileInView={{ scaleX: isDemonstrated ? 1 : 0.48 }}
+                              viewport={{ once: true, amount: 'some' }}
+                              transition={{
+                                duration: 0.72,
+                                delay: Math.min(skillIdx * 0.04, 0.24),
+                                ease: MOTION_EXPO_OUT,
+                              }}
+                              className={`h-full w-full origin-left rounded-full ${
+                                isDemonstrated ? 'bg-[#80b3ad]' : 'bg-[#f48c68]'
+                              }`}
+                            />
+                          </div>
                         </li>
                       );
                     })}

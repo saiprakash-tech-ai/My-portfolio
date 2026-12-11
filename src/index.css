@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
@@ -69,40 +68,10 @@
   color-scheme: light;
 }
 
-.dark {
-  /* Dark mode: clean Obsidian Monochrome canvas + exact Selected Work matte colors */
-  --bg-primary: #09090B;
-  --bg-secondary: #121216;
-  --bg-elevated: #1A1A20;
-  --text-primary: #FAFAFA;
-  --text-secondary: #A1A1AA;
-  --border-subtle: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.24);
-
-  /* Exact Selected Work palette (high-contrast on dark obsidian) */
-  --work-teal: #80B3AD;
-  --work-coral: #F48C68;
-  --work-blue: #3C9BF2;
-  --work-indigo: #9480FF;
-
-  --primary-bg: #FAFAFA;
-  --primary-fg: #09090B;
-  --glass-bg: rgba(9, 9, 11, 0.84);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --card-bg: #121216;
-  --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 18px 40px rgba(0, 0, 0, 0.42);
-  --spotlight-color: rgba(255, 255, 255, 0.055);
-  --grid-line: rgba(255, 255, 255, 0.045);
-  --editorial-grad: linear-gradient(108deg, #80B3AD 0%, #3C9BF2 50%, #F48C68 100%);
-  color-scheme: dark;
-}
-
 html {
   font-family: var(--font-sans);
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  max-width: 100%;
-  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -117,16 +86,11 @@ body {
 
 #root {
   max-width: 100%;
-  overflow-x: clip;
 }
 
 section[id],
 div[id] {
   scroll-margin-top: 72px;
-}
-
-.dark body {
-  letter-spacing: 0.01em;
 }
 
 h1, h2, h3, h4, .font-display {
@@ -136,12 +100,6 @@ h1, h2, h3, h4, .font-display {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-}
-
-/* Defer offscreen layout/paint for long below-the-fold sections */
-.section-perf {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 760px;
 }
 
 /* Precision architectural grid backdrop */
@@ -260,6 +218,72 @@ h1, h2, h3, h4, .font-display {
   animation-play-state: paused;
 }
 
+@keyframes marquee-scroll-reverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee-reverse {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-scroll-reverse 42s linear infinite;
+}
+
+.animate-marquee-reverse:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle GPU-composited hero ambient gradient drift */
+@keyframes hero-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(26px, 18px, 0) scale(1.06);
+  }
+}
+
+@keyframes hero-drift-reverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, -16px, 0) scale(1.05);
+  }
+}
+
+.animate-hero-drift {
+  will-change: transform;
+  animation: hero-drift 18s ease-in-out infinite;
+}
+
+.animate-hero-drift-reverse {
+  will-change: transform;
+  animation: hero-drift-reverse 22s ease-in-out infinite;
+}
+
+/* Smooth focus glow for floating-label contact fields */
+.contact-input-glow {
+  transition:
+    border-color 220ms cubic-bezier(0.19, 1, 0.22, 1),
+    box-shadow 260ms cubic-bezier(0.19, 1, 0.22, 1),
+    background-color 220ms cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.contact-input-glow:focus {
+  border-color: var(--work-teal);
+  box-shadow:
+    0 0 0 3px rgba(128, 179, 173, 0.2),
+    0 10px 26px -14px rgba(128, 179, 173, 0.45);
+}
+
 /* Clean static dashed signal connector (zero continuous CPU stroke repaints) */
 .animate-signal-flow {
   stroke-dasharray: 6 6;
@@ -338,6 +362,9 @@ h1, h2, h3, h4, .font-display {
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
+  .animate-marquee-reverse,
+  .animate-hero-drift,
+  .animate-hero-drift-reverse,
   .animate-signal-flow {
     animation: none;
   }

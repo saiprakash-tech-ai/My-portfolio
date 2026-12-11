@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   MotionConfig,
   motion,
@@ -44,28 +44,43 @@ function makeFallbackArtwork(title: string, subtitle: string, accent: string): s
 export const DEFAULT_PROJECTS: Project[] = [
   {
     name: "Clinical Guidelines RAG",
-    summary: "Retrieval-augmented clinical Q&A architecture grounded strictly in indexed medical guidelines.",
+    summary:
+      "Retrieval-augmented clinical Q&A architecture grounded strictly in indexed medical guidelines.",
     url: "#projects",
     display: "Applied AI · RAG",
-    image: makeFallbackArtwork("Clinical Guidelines RAG", "Dense Retrieval · Citation-Constrained Synthesis", "#80b3ad"),
+    image: makeFallbackArtwork(
+      "Clinical Guidelines RAG",
+      "Dense Retrieval · Citation-Constrained Synthesis",
+      "#80b3ad"
+    ),
     accent: "#80b3ad",
     tag: "01 · Artificial Intelligence",
   },
   {
     name: "Encrypted Traffic ML",
-    summary: "Non-intrusive machine learning classification of encrypted network flows via statistical metadata.",
+    summary:
+      "Non-intrusive machine learning classification of encrypted network flows via statistical metadata.",
     url: "#projects",
     display: "Machine Learning · Python",
-    image: makeFallbackArtwork("Encrypted Traffic ML", "Flow Metadata · Statistical Feature Engineering", "#f48c68"),
+    image: makeFallbackArtwork(
+      "Encrypted Traffic ML",
+      "Flow Metadata · Statistical Feature Engineering",
+      "#f48c68"
+    ),
     accent: "#f48c68",
     tag: "02 · Machine Learning",
   },
   {
     name: "Brain Tumor Hybrid CNN-ViT",
-    summary: "Ongoing M.Tech research evaluating adversarial robustness of Hybrid CNN-Transformer MRI models.",
+    summary:
+      "Ongoing M.Tech research evaluating adversarial robustness of Hybrid CNN-Transformer MRI models.",
     url: "#experience",
     display: "M.Tech Research · Deep Learning",
-    image: makeFallbackArtwork("Hybrid CNN-Transformer", "MRI Classification · Multi-Attack Robustness", "#3c9bf2"),
+    image: makeFallbackArtwork(
+      "Hybrid CNN-Transformer",
+      "MRI Classification · Multi-Attack Robustness",
+      "#3c9bf2"
+    ),
     accent: "#3c9bf2",
     tag: "03 · Postgraduate Research",
   },
@@ -74,7 +89,11 @@ export const DEFAULT_PROJECTS: Project[] = [
     summary: "Tailored backend APIs, interactive web interfaces, and AI automation prototypes.",
     url: "#contact",
     display: "Custom Freelancing · Open",
-    image: makeFallbackArtwork("Custom Software Builds", "Java & FastAPI Backends · React & AI Workflows", "#7a60f9"),
+    image: makeFallbackArtwork(
+      "Custom Software Builds",
+      "Java & FastAPI Backends · React & AI Workflows",
+      "#7a60f9"
+    ),
     accent: "#7a60f9",
     tag: "04 · Freelance Engineering",
   },
@@ -108,147 +127,12 @@ export function ProjectDeck({
   className,
   children,
 }: ProjectDeckProps) {
-  const [isDesktop, setIsDesktop] = useState(true);
-  const darkGround = isDarkHexColor(ground);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    const update = () => setIsDesktop(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-
-  // Mobile: instant, crisp stacked cards with zero scroll trapping or notch text overlap
-  if (!isDesktop) {
-    return (
-      <section className={cn("relative w-full px-5 py-8", className)} aria-label="Interactive project deck">
-        <div className="mx-auto flex max-w-2xl flex-col gap-5">
-          {projects.map((p, i) => (
-            <MobileDeckCard
-              key={`${p.name}-${i}`}
-              p={p}
-              i={i}
-              count={projects.length}
-              ground={ground}
-              darkGround={darkGround}
-              onSelectProject={onSelectProject}
-            />
-          ))}
-        </div>
-        {children}
-      </section>
-    );
-  }
-
-  return (
-    <DesktopProjectDeck
-      projects={projects}
-      ground={ground}
-      darkGround={darkGround}
-      onSelectProject={onSelectProject}
-      className={className}
-    >
-      {children}
-    </DesktopProjectDeck>
-  );
-}
-
-function MobileDeckCard({
-  p,
-  i,
-  count,
-  ground,
-  darkGround,
-  onSelectProject,
-}: {
-  p: Project;
-  i: number;
-  count: number;
-  ground: string;
-  darkGround: boolean;
-  onSelectProject?: (project: Project) => void;
-}) {
-  const [imgFailed, setImgFailed] = useState(false);
-  const fallbackSrc = makeFallbackArtwork(p.name, p.summary, p.accent);
-
-  const handleAction = () => {
-    if (onSelectProject) {
-      onSelectProject(p);
-    } else if (p.url.startsWith("#")) {
-      document.getElementById(p.url.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
-  return (
-    <article
-      className={cn(
-        "overflow-hidden rounded-2xl border shadow-lg",
-        darkGround ? "border-white/14 bg-[#121216]" : "border-black/10 bg-white"
-      )}
-    >
-      <div className="relative aspect-[16/10] w-full overflow-hidden">
-        <img
-          src={imgFailed ? fallbackSrc : p.image}
-          alt={p.name}
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          onError={() => setImgFailed(true)}
-          className="h-full w-full object-cover object-center"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/35"
-        />
-        <span className="absolute left-3.5 top-3.5 inline-flex items-center gap-2 rounded-lg border border-white/20 bg-black/70 px-2.5 py-1 font-mono text-[10px] tracking-wider text-white/95">
-          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: p.accent }} />
-          {p.tag ?? `${String(i + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")}`}
-        </span>
-      </div>
-
-      <div className="flex items-center justify-between gap-4 p-4" style={{ background: ground }}>
-        <div className="min-w-0">
-          <h3 className={cn("font-display text-base font-semibold", darkGround ? "text-[#FAFAFA]" : "text-[#09090B]")}>
-            {p.name}
-          </h3>
-          <p className={cn("mt-1 line-clamp-2 text-xs leading-relaxed", darkGround ? "text-[#A1A1AA]" : "text-[#52525B]")}>
-            {p.summary}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={handleAction}
-          aria-label={`Explore ${p.name}`}
-          className="grid size-10 shrink-0 place-items-center rounded-full text-white"
-          style={{ background: p.accent }}
-        >
-          <ArrowUpRight className="size-4" strokeWidth={2.2} />
-        </button>
-      </div>
-    </article>
-  );
-}
-
-function DesktopProjectDeck({
-  projects,
-  ground,
-  darkGround,
-  onSelectProject,
-  className,
-  children,
-}: {
-  projects: Project[];
-  ground: string;
-  darkGround: boolean;
-  onSelectProject?: (project: Project) => void;
-  className?: string;
-  children?: ReactNode;
-}) {
   const deck = useRef<HTMLElement | null>(null);
   const reduce = useReducedMotion() ?? false;
   const count = projects.length;
-  // Direct scroll binding for crisp 1:1 compositor responsiveness (zero spring lag)
+  const darkGround = isDarkHexColor(ground);
+
+  // Identical sticky scroll-stacking deck + sculpted cutout notch on mobile, tablet, and Windows
   const { scrollYProgress } = useScroll({ target: deck, offset: ["start start", "end end"] });
 
   return (
@@ -259,7 +143,7 @@ function DesktopProjectDeck({
         style={{ height: `${Math.max(1, count) * 52}svh` }}
         aria-label="Interactive project deck"
       >
-        <div className="sticky top-0 grid h-[100svh] place-items-center overflow-hidden px-6 pt-14 [perspective:1600px] lg:px-12">
+        <div className="sticky top-0 grid h-[100svh] place-items-center overflow-hidden px-4 pt-14 [perspective:1600px] sm:px-6 lg:px-12">
           {projects.map((p, i) => (
             <DeckCard
               key={`${p.name}-${i}`}
@@ -316,7 +200,7 @@ function DeckCard({
     return Math.min(3, n);
   };
 
-  const y = useTransform(progress, (v) => `${(1 - arrived(i, v, count)) * 102 - above(v) * 4}svh`);
+  const y = useTransform(progress, (v) => `${(1 - arrived(i, v, count)) * 102 - above(v) * 3.5}svh`);
   const scale = useTransform(progress, (v) => 0.93 + 0.07 * arrived(i, v, count) - above(v) * 0.04);
   const dim = useTransform(progress, (v) => above(v) * 0.22);
   const stillY = useTransform(progress, (v) => (arrived(i, v, count) >= 0.5 ? "0svh" : "105svh"));
@@ -326,12 +210,12 @@ function DeckCard({
   return (
     <motion.article
       aria-label={`${p.name}: ${p.summary}`}
-      className="col-start-1 row-start-1 w-[min(100%,calc(64svh*16/9),1040px)] origin-[50%_25%] will-change-transform"
+      className="col-start-1 row-start-1 w-full max-w-[min(100%,calc(64svh*16/9),1040px)] origin-[50%_25%] will-change-transform"
       style={{ zIndex: i + 1, ...(still ? { y: stillY } : { y, scale }) }}
     >
       <div
         className={cn(
-          "relative overflow-hidden rounded-[22px] border shadow-[0_24px_56px_-20px_rgba(0,0,0,0.5)]",
+          "relative overflow-hidden rounded-[20px] border shadow-[0_24px_56px_-20px_rgba(0,0,0,0.5)] sm:rounded-[22px]",
           darkGround ? "border-white/15" : "border-slate-900/12"
         )}
         style={{ background: ground }}
@@ -343,26 +227,29 @@ function DeckCard({
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
-          className="block aspect-[16/9] w-full object-cover object-center"
+          className="block aspect-[4/5] max-h-[68svh] w-full object-cover object-center sm:aspect-[16/10] md:aspect-[16/9]"
         />
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/82 via-black/22 to-black/30"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/88 via-black/30 to-black/38"
         />
 
-        <div className="pointer-events-none absolute left-6 top-6 right-6 z-10 flex items-center justify-between gap-4">
-          <span className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-black/72 px-3 py-1 font-mono text-[11px] tracking-wider text-white/95">
-            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: p.accent }} />
-            {p.tag ?? `${String(i + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")}`}
+        <div className="pointer-events-none absolute left-3.5 top-3.5 right-3.5 z-10 flex items-center justify-between gap-2 sm:left-6 sm:top-6 sm:right-6 sm:gap-4">
+          <span className="inline-flex max-w-[75%] items-center gap-1.5 truncate rounded-lg border border-white/20 bg-black/72 px-2.5 py-1 font-mono text-[10px] tracking-wider text-white/95 sm:gap-2 sm:px-3 sm:text-[11px]">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: p.accent }} />
+            <span className="truncate">
+              {p.tag ?? `${String(i + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")}`}
+            </span>
           </span>
-          <span className="font-mono text-[11px] tabular-nums text-white/80">
+          <span className="shrink-0 font-mono text-[10px] tabular-nums text-white/80 sm:text-[11px]">
             {String(i + 1).padStart(2, "0")} — {String(count).padStart(2, "0")}
           </span>
         </div>
 
-        <div className="pointer-events-none absolute bottom-7 left-7 right-[320px] z-10">
-          <p className="max-w-lg line-clamp-2 text-sm leading-relaxed text-white/90">
+        {/* Summary sits cleanly above the sculpted notch on mobile and beside it on desktop */}
+        <div className="pointer-events-none absolute bottom-[78px] left-4 right-4 z-10 sm:bottom-7 sm:left-7 sm:right-[280px] lg:right-[320px]">
+          <p className="max-w-lg line-clamp-3 text-xs leading-relaxed text-white/92 sm:line-clamp-2 sm:text-sm">
             {p.summary}
           </p>
         </div>
@@ -390,7 +277,7 @@ function Visit({
   darkGround: boolean;
   onSelectProject?: (project: Project) => void;
 }) {
-  const R = 18;
+  const R = 16;
   const corner = (
     <svg aria-hidden="true" width={R} height={R} viewBox={`0 0 ${R} ${R}`} className="block">
       <path d={`M${R} 0 V${R} H0 A${R} ${R} 0 0 0 ${R} 0 Z`} fill={ground} />
@@ -403,13 +290,18 @@ function Visit({
 
   const content = (
     <>
-      <span className="flex flex-col text-left leading-tight">
-        <span className={cn("font-display text-[16px] font-semibold tracking-[-0.015em] lg:text-[18px]", titleColor)}>
+      <span className="flex min-w-0 flex-col text-left leading-tight">
+        <span
+          className={cn(
+            "truncate font-display text-[13px] font-semibold tracking-[-0.015em] sm:text-[16px] lg:text-[18px]",
+            titleColor
+          )}
+        >
           {p.name}
         </span>
         <span
           className={cn(
-            "font-mono text-[11px] underline-offset-4 group-hover:underline group-focus-visible:underline",
+            "truncate font-mono text-[10px] underline-offset-4 group-hover:underline group-focus-visible:underline sm:text-[11px]",
             subtitleColor
           )}
         >
@@ -417,19 +309,19 @@ function Visit({
         </span>
       </span>
       <span
-        className="grid size-11 shrink-0 place-items-center rounded-full text-white transition-transform duration-200 ease-out group-hover:rotate-45 group-active:scale-90"
+        className="grid size-9 shrink-0 place-items-center rounded-full text-white transition-transform duration-200 ease-out group-hover:rotate-45 group-active:scale-90 sm:size-11"
         style={{ background: p.accent }}
       >
-        <ArrowUpRight className="size-5" strokeWidth={2.2} />
+        <ArrowUpRight className="size-4 sm:size-5" strokeWidth={2.2} />
       </span>
     </>
   );
 
   const sharedClass =
-    "group flex cursor-pointer items-center gap-4 rounded-tl-[20px] py-3 pr-2 pl-5 outline-none";
+    "group flex max-w-[calc(100%-16px)] cursor-pointer items-center gap-2.5 rounded-tl-[18px] py-2 pr-2 pl-3.5 outline-none sm:max-w-none sm:gap-4 sm:rounded-tl-[20px] sm:py-3 sm:pr-2 sm:pl-5";
 
   return (
-    <div className="absolute right-0 bottom-0 z-20">
+    <div className="absolute right-0 bottom-0 z-20 flex max-w-[92%] justify-end">
       <div className="absolute right-0 bottom-full">{corner}</div>
       <div className="absolute right-full bottom-0">{corner}</div>
       {isExternal && !onSelectProject ? (
@@ -450,7 +342,10 @@ function Visit({
             if (onSelectProject) {
               onSelectProject(p);
             } else if (p.url.startsWith("#")) {
-              document.getElementById(p.url.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
+              document.getElementById(p.url.slice(1))?.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+              });
             }
           }}
           aria-label={`Explore ${p.name}`}

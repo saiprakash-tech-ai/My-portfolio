@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { Suspense, lazy, useMemo } from 'react';
 import {
   StackScroll,
   type StackCard,
@@ -13,7 +13,11 @@ import {
   MatchboxCarousel,
   type MatchboxItem,
 } from '@/components/ui/matchbox-carousel';
+import { navigateToSection } from '../animations/gsapAnimations';
+import { KeywordHighlight } from '../animations/MotionPrimitives';
 import { PORTFOLIO_CONFIG } from '../config/portfolioData';
+
+const HeroAmbientParticles = lazy(() => import('../animations/HeroAmbientParticles'));
 
 const FREELANCE_MATCHBOX_COVER = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 720">
   <defs>
@@ -101,11 +105,7 @@ const NLP_MODERATION_SVG_COVER = `data:image/svg+xml;charset=utf-8,${encodeURICo
   <text x="96" y="726" fill="#A1A1AA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22">Contextual Preprocessing &amp; Review Signals</text>
 </svg>`)}`;
 
-interface PracticeStackSectionProps {
-  theme: 'dark' | 'light';
-}
-
-export function PracticeStackSection({ theme }: PracticeStackSectionProps) {
+export function PracticeStackSection() {
   const stackCards: StackCard[] = useMemo(() => {
     const tones: Tone[] = ['1', '2', '3', '4', '5'];
     return PORTFOLIO_CONFIG.projects.map((project, index) => {
@@ -132,22 +132,22 @@ export function PracticeStackSection({ theme }: PracticeStackSectionProps) {
 
   const handleCardAction = (card: StackCard) => {
     const targetId = (card.href ?? '#projects').replace('#', '');
-    document.getElementById(targetId)?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
+    navigateToSection(targetId, targetId === 'experience' ? 'Research' : 'Projects');
   };
 
   return (
     <div className="relative border-t border-hairline bg-canvas">
-      <div className="mx-auto max-w-6xl px-5 pt-20 pb-8 sm:px-8 sm:pt-28">
+      <div
+        data-anim="reveal-section"
+        className="mx-auto max-w-6xl px-5 pt-16 pb-6 sm:px-8 sm:pt-28 sm:pb-8"
+      >
         <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="font-mono text-xs tracking-wider text-work-indigo">
               Case Study Archive
             </p>
             <h2 className="mt-3 font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.08] tracking-tight text-ink">
-              Stacked Engineering Deck
+              Stacked <KeywordHighlight tone="indigo" variant="underline">Engineering</KeywordHighlight> Deck
             </h2>
           </div>
           <p className="max-w-sm text-sm text-muted">
@@ -161,7 +161,7 @@ export function PracticeStackSection({ theme }: PracticeStackSectionProps) {
         cards={stackCards}
         showHints={false}
         enableStandaloneLenis={false}
-        theme={theme}
+        theme="light"
         onCardAction={handleCardAction}
       />
     </div>
@@ -169,7 +169,6 @@ export function PracticeStackSection({ theme }: PracticeStackSectionProps) {
 }
 
 interface MonographEditorialSectionProps {
-  theme: 'dark' | 'light';
   onInquire: (subject: string) => void;
   onOpenResume?: () => void;
 }
@@ -192,7 +191,6 @@ const MARQUEE_SLASH_COLORS = [
 ] as const;
 
 export function MonographEditorialSection({
-  theme,
   onInquire,
   onOpenResume,
 }: MonographEditorialSectionProps) {
@@ -281,10 +279,7 @@ export function MonographEditorialSection({
       return;
     }
     const targetId = book.title.includes('MRI') ? 'experience' : 'projects';
-    document.getElementById(targetId)?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
+    navigateToSection(targetId, targetId === 'experience' ? 'Research' : 'Projects');
   };
 
   const handleSocialLinkClick = (link: { label: string; href: string }) => {
@@ -294,63 +289,70 @@ export function MonographEditorialSection({
     }
     if (link.href.startsWith('#')) {
       const targetId = link.href.slice(1);
-      document.getElementById(targetId)?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
+      navigateToSection(targetId, link.label);
     }
   };
 
   return (
-    <div id="home" className="relative bg-canvas pt-16">
-      <Elias
-        name={{ first: 'SAI', last: 'PRAKASH' }}
-        intro={{
-          roles: ['System Engineer', 'Java Backend', 'Freelancer'],
-          headline: ['Engineering', 'Intelligence.', 'Building Impact.'],
-          description: PORTFOLIO_CONFIG.profile.aboutLead,
-        }}
-        books={volumes}
-        bookCard={{
-          href: '#projects',
-          open: 'Open notebook for',
-          close: 'Close and view next volume',
-          folio: '01',
-        }}
-        letter={notesLetter}
-        socialLinks={sectionShortcuts}
-        showSplash={false}
-        showNavbar={false}
-        showCustomCursor={false}
-        enableInkSpotlight={false}
-        headingTag="h1"
-        theme={theme}
-        onBookLinkClick={handleBookLinkClick}
-        onSocialLinkClick={handleSocialLinkClick}
-      />
+    <div id="home" className="relative bg-canvas pt-14 sm:pt-16 overflow-x-clip">
+      {/* Lazy-loaded subtle animated gradient + ambient particle field */}
+      <Suspense fallback={null}>
+        <HeroAmbientParticles />
+      </Suspense>
+
+      <div className="relative z-[2]">
+        <Elias
+          name={{ first: 'SAI', last: 'PRAKASH' }}
+          intro={{
+            roles: ['System Engineer', 'Java Backend', 'Freelancer'],
+            headline: ['Engineering', 'Intelligence.', 'Building Impact.'],
+            description: PORTFOLIO_CONFIG.profile.aboutLead,
+          }}
+          books={volumes}
+          bookCard={{
+            href: '#projects',
+            open: 'Open notebook for',
+            close: 'Close and view next volume',
+            folio: '01',
+          }}
+          letter={notesLetter}
+          socialLinks={sectionShortcuts}
+          showSplash={false}
+          showNavbar={false}
+          showCustomCursor={false}
+          enableInkSpotlight={false}
+          headingTag="h1"
+          theme="light"
+          onBookLinkClick={handleBookLinkClick}
+          onSocialLinkClick={handleSocialLinkClick}
+        />
+      </div>
 
       {/* Full-Width Credential Strip (Selected Work Topic Colors) */}
-      <div className="mx-auto max-w-6xl px-5 pb-10 pt-2 sm:px-8">
+      <div
+        data-anim="reveal-section"
+        className="relative z-[2] mx-auto max-w-6xl px-4 pb-8 pt-1 sm:px-8 sm:pb-10 sm:pt-2"
+      >
         <div className="grid grid-cols-1 divide-y divide-hairline border-y border-hairline sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <div className="py-5 sm:pr-6">
+          <div className="py-3.5 sm:py-5 sm:pr-6">
             <p className="font-mono text-xs font-medium text-work-blue">Current Role</p>
-            <p className="mt-1.5 font-display text-base font-semibold text-ink">
+            <p className="mt-1 font-display text-sm font-semibold text-ink sm:mt-1.5 sm:text-base">
               Tata Consultancy Services (TCS)
             </p>
             <p className="mt-0.5 text-xs text-muted">System Engineer · Java Backend</p>
           </div>
 
-          <div className="py-5 sm:px-6">
+          <div className="py-3.5 sm:py-5 sm:px-6">
             <p className="font-mono text-xs font-medium text-work-coral">Postgraduate Research</p>
-            <p className="mt-1.5 font-display text-base font-semibold text-ink">
+            <p className="mt-1 font-display text-sm font-semibold text-ink sm:mt-1.5 sm:text-base">
               M.Tech in Computer Science &amp; Engg.
             </p>
             <p className="mt-0.5 text-xs text-muted">Pursuing · Adversarial Medical AI</p>
           </div>
 
-          <div className="py-5 sm:pl-6">
+          <div className="py-3.5 sm:py-5 sm:pl-6">
             <p className="font-mono text-xs font-medium text-work-teal">Freelancing</p>
-            <p className="mt-1.5 font-display text-base font-semibold text-ink">
+            <p className="mt-1 font-display text-sm font-semibold text-ink sm:mt-1.5 sm:text-base">
               Custom Software &amp; AI Solutions
             </p>
             <p className="mt-0.5 text-xs text-muted">Websites · REST APIs · RAG Prototypes</p>
@@ -377,12 +379,10 @@ export function MonographEditorialSection({
 }
 
 interface MatchboxShowcaseSectionProps {
-  theme: 'dark' | 'light';
   onInquire: (subject: string) => void;
 }
 
 export function MatchboxShowcaseSection({
-  theme,
   onInquire,
 }: MatchboxShowcaseSectionProps) {
   const items: MatchboxItem[] = useMemo(
@@ -439,8 +439,8 @@ export function MatchboxShowcaseSection({
     [],
   );
 
-  const table = theme === 'dark' ? '#111115' : '#F1F1F3';
-  const ink = theme === 'dark' ? '#FAFAFA' : '#09090B';
+  const table = '#F1F1F3';
+  const ink = '#09090B';
 
   const handleSelect = (item: MatchboxItem) => {
     if (item.href === '#contact') {
@@ -448,23 +448,23 @@ export function MatchboxShowcaseSection({
       return;
     }
     const targetId = (item.href ?? '#projects').replace('#', '');
-    document.getElementById(targetId)?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
+    navigateToSection(targetId, item.title);
   };
 
   return (
     <section
       aria-label="Interactive Matchbox Showcase"
-      className="relative border-t border-hairline bg-canvas py-20 sm:py-28"
+      className="relative border-t border-hairline bg-canvas py-16 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="mb-10 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
+        <div
+          data-anim="reveal-section"
+          className="mb-10 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end"
+        >
           <div className="max-w-2xl">
             <p className="font-mono text-xs tracking-wider text-work-blue">Tactile Gallery</p>
             <h2 className="mt-3 font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.08] tracking-tight text-ink">
-              Matchbox Project Archive
+              Matchbox <KeywordHighlight tone="blue" variant="sweep">Project Archive</KeywordHighlight>
             </h2>
           </div>
           <p className="max-w-sm text-sm text-muted">

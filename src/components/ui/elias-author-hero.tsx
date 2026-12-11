@@ -900,7 +900,7 @@ const SocialLinks = () => {
   return (
     <ul
       aria-label='Section links'
-      className='ea-socials text-ea-ink flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[14px] lg:gap-x-2 lg:text-[13px]'
+      className='ea-socials text-ea-ink flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] sm:gap-x-2.5 sm:text-[14px] lg:gap-x-2 lg:text-[13px]'
     >
       {SOCIAL_LINKS.map((link, index) => {
         const isHash = link.href.startsWith('#')
@@ -940,7 +940,7 @@ const SocialLinks = () => {
                     }
                   }
                 }}
-                className='ea-link inline-flex min-h-10 items-center whitespace-nowrap'
+                className='ea-link inline-flex min-h-8 sm:min-h-10 items-center whitespace-nowrap'
               >
                 {link.label}
               </a>
@@ -1068,7 +1068,7 @@ const TomorrowLetter = () => {
       aria-label={LETTER.eyebrow}
       className='ea-pad'
       initial={{ clipPath: 'inset(0% 0% 0% 100%)' }}
-      animate={started ? { clipPath: 'inset(-10% -10% 0% -10%)' } : undefined}
+      animate={started ? { clipPath: 'inset(-12% -12% -16% -12%)' } : undefined}
       transition={reveal(reduceMotion, MOTION.delays.pad, 1.15)}
     >
       <p className='sr-only'>{`${LETTER.greeting} ${LETTER.messages[0] ?? ''}`}</p>
@@ -1079,9 +1079,9 @@ const TomorrowLetter = () => {
             <m.div
               key={`sheet-${index}`}
               className='ea-letter-sheet'
-              initial={{ opacity: 0, transform: 'translateY(28px) rotate(-1.4deg)' }}
-              animate={{ opacity: 1, transform: 'translateY(0px) rotate(-1.4deg)' }}
-              exit={{ opacity: 0, transform: 'translateY(40px) scale(0.94) rotate(-1.4deg)' }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 28, scale: 0.96 }}
               transition={swap}
             >
               <p className='ea-letter-eyebrow'>{LETTER.eyebrow}</p>
@@ -1347,9 +1347,9 @@ const FeaturedBook = () => {
         {open ? `${book.title}. ${book.chapter}: ${book.chapterTitle}. ${book.text}` : ''}
       </p>
 
-      <figcaption className='ea-book-caption flex items-center gap-3'>
+      <figcaption className='ea-book-caption flex items-center gap-2 sm:gap-3'>
         <m.span
-          className='ea-book-label text-ea-ink mr-auto text-[15px] font-medium whitespace-nowrap'
+          className='ea-book-label text-ea-ink mr-auto shrink-0 text-[13px] sm:text-[15px] font-medium whitespace-nowrap'
           initial={{ opacity: 0, transform: 'translateX(-12px)' }}
           animate={started ? { opacity: 1, transform: 'translateX(0px)' } : undefined}
           transition={reveal(reduceMotion, delays.book + 0.45, 0.8)}
@@ -1365,7 +1365,7 @@ const FeaturedBook = () => {
         </m.span>
 
         <m.span
-          className='ea-book-topics text-ea-muted text-[13px] whitespace-nowrap'
+          className='ea-book-topics text-ea-muted min-w-0 truncate text-[11.5px] sm:text-[13px] whitespace-nowrap'
           initial={{ opacity: 0 }}
           animate={started ? { opacity: 1 } : undefined}
           transition={reveal(reduceMotion, delays.book + 0.6, 0.8)}
@@ -1707,7 +1707,7 @@ const BLOCK_CSS = `/* Theme tokens of the block, scoped to [data-slot='elias'] *
 }
 
 .ea-hero {
-  --ea-gutter: 20px;
+  --ea-gutter: 16px;
   --ea-nav-h: 84px;
   --ea-w: min(100% - 2 * var(--ea-gutter), 1152px);
   container-type: inline-size;
@@ -1715,11 +1715,12 @@ const BLOCK_CSS = `/* Theme tokens of the block, scoped to [data-slot='elias'] *
 }
 
 .ea-hero.ea-no-navbar {
-  padding-top: 12px;
+  padding-top: 4px;
 }
 
 @media (min-width: 640px) {
   .ea-hero { --ea-gutter: 32px; }
+  .ea-hero.ea-no-navbar { padding-top: 12px; }
 }
 
 .ea-wrap {
@@ -1834,12 +1835,12 @@ const BLOCK_CSS = `/* Theme tokens of the block, scoped to [data-slot='elias'] *
   .ea-cta:not(:disabled):hover .ea-cta-arrow-in { transform: translate(0, 0); }
 }
 
-.ea-stage { padding-block: 16px 32px; }
+.ea-stage { padding-block: 10px 22px; }
 .ea-canvas {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'figure' 'intro' 'socials' 'book' 'pad';
-  row-gap: 24px;
+  grid-template-areas: 'figure' 'intro' 'book' 'pad' 'socials';
+  row-gap: 16px;
 }
 
 .ea-figure { grid-area: figure; position: relative; container-type: inline-size; }
@@ -1850,14 +1851,14 @@ const BLOCK_CSS = `/* Theme tokens of the block, scoped to [data-slot='elias'] *
 .ea-ink-portrait { filter: url(#ea-ink-duotone); }
 
 .ea-name {
-  position: relative; display: flex; flex-direction: column; line-height: 0.88;
+  position: relative; display: flex; flex-direction: column; line-height: 0.9;
   --ea-mask-top: 0.015em; --ea-mask-bottom: 0.015em;
 }
-.ea-name-first, .ea-name-last { letter-spacing: 0.01em; }
+.ea-name-first, .ea-name-last { letter-spacing: 0.005em; }
 .ea-letter-mask { clip-path: inset(var(--ea-mask-top) -0.15em var(--ea-mask-bottom) -0.15em); }
 
-.ea-name-first { font-size: clamp(2.6rem, 19cqw, 5.2rem); }
-.ea-name-last { align-self: flex-end; font-size: clamp(2.1rem, 15cqw, 4.2rem); }
+.ea-name-first { font-size: clamp(2.65rem, 16.5cqw, 4.6rem); }
+.ea-name-last { align-self: flex-start; font-size: clamp(2.05rem, 12.2cqw, 3.45rem); }
 
 .ea-figure::after {
   content: ''; display: block; width: 64cqw; height: 52cqw; margin: 3cqw 0 0 auto;
@@ -1871,44 +1872,45 @@ const BLOCK_CSS = `/* Theme tokens of the block, scoped to [data-slot='elias'] *
 }
 
 .ea-intro { grid-area: intro; }
-.ea-intro-roles { display: flex; flex-wrap: wrap; gap: 0.55em; font-size: 11px; letter-spacing: 0.16em; margin-bottom: 12px; }
-.ea-intro-headline { font-size: clamp(1.35rem, 4.2vw, 1.8rem); line-height: 1.15; letter-spacing: -0.015em; margin-bottom: 16px; }
-.ea-intro-rule { width: 52px; height: 2px; margin-bottom: 16px; }
-.ea-intro-description { max-width: 38ch; font-size: 14.5px; line-height: 1.6; }
+.ea-intro-roles { display: flex; flex-wrap: wrap; gap: 0.35em 0.45em; font-size: 10px; letter-spacing: 0.1em; margin-bottom: 8px; }
+.ea-intro-headline { font-size: clamp(1.22rem, 5.2vw, 1.65rem); line-height: 1.14; letter-spacing: -0.015em; margin-bottom: 10px; }
+.ea-intro-rule { width: 44px; height: 2px; margin-bottom: 10px; }
+.ea-intro-description { max-width: 42ch; font-size: 13px; line-height: 1.56; }
 
-.ea-book { grid-area: book; }
+.ea-book { grid-area: book; width: 100%; }
 .ea-book-frame {
-  position: relative; aspect-ratio: 16 / 10; border-radius: 12px;
+  position: relative; width: 100%; height: clamp(172px, 45vw, 210px); border-radius: 12px;
   background: var(--color-ea-paper); border: 1px solid color-mix(in srgb, var(--color-ea-ink) 10%, transparent);
   container-type: size; cursor: pointer;
 }
-.ea-book-caption { margin-top: 10px; }
-.ea-socials { grid-area: socials; }
+.ea-book-caption { margin-top: 8px; }
+.ea-socials { grid-area: socials; padding-top: 2px; }
 
-.ea-pad { grid-area: pad; position: relative; }
-.ea-pad-inner { display: flex; flex-direction: column; height: 100%; min-height: 240px; }
+.ea-pad { grid-area: pad; position: relative; padding-inline: 2px; }
+.ea-pad-inner { display: flex; flex-direction: column; height: 232px; }
 
 .ea-letter-sheet, .ea-letter-envelope-view {
-  position: relative; display: flex; flex: 1; flex-direction: column;
+  position: relative; display: flex; flex: 1; flex-direction: column; height: 100%;
 }
 .ea-letter-sheet {
-  padding: 20px 20px 16px;
+  padding: 16px 16px 14px;
   border-radius: 12px;
   background: var(--color-ea-sheet);
   border: 1px solid color-mix(in srgb, var(--color-ea-ink) 12%, transparent);
   box-shadow: 0 16px 36px -18px rgb(0 0 0 / 0.32);
+  transform: rotate(-0.8deg);
 }
 .ea-letter-eyebrow {
-  padding-right: 64px; color: var(--color-ea-teal, var(--color-ea-muted)); font-size: 11px;
-  font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
+  padding-right: 58px; color: var(--color-ea-teal, var(--color-ea-muted)); font-size: 10px;
+  font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
 }
 .ea-letter-stamp {
-  position: absolute; top: 14px; right: 14px; display: grid; place-items: center;
-  width: 66px; height: 66px; padding: 0 0 0 0.14em;
-  border: 2px solid var(--color-ea-accent); border-radius: 50%; color: var(--color-ea-accent);
-  font-size: 9px; font-weight: 700; line-height: 1.25; text-align: center;
-  letter-spacing: 0.14em; text-transform: uppercase; transform: rotate(12deg);
-  opacity: 0.52;
+  position: absolute; top: 10px; right: 10px; display: grid; place-items: center;
+  width: 48px; height: 48px; padding: 0 0 0 0.1em;
+  border: 1.5px solid var(--color-ea-accent); border-radius: 50%; color: var(--color-ea-accent);
+  font-size: 7px; font-weight: 700; line-height: 1.2; text-align: center;
+  letter-spacing: 0.11em; text-transform: uppercase; transform: rotate(12deg);
+  opacity: 0.56;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s, color 0.25s, opacity 0.35s;
 }
 .ea-letter-stamp.is-ready { opacity: 1; }
@@ -1916,13 +1918,13 @@ const BLOCK_CSS = `/* Theme tokens of the block, scoped to [data-slot='elias'] *
   background: var(--color-ea-accent); color: #09090b; transform: rotate(0deg) scale(0.86);
 }
 .ea-letter-greeting {
-  display: block; margin-top: 16px; color: var(--color-ea-sheet-ink);
-  font-family: var(--font-ea-mono); font-size: 14.5px;
+  display: block; margin-top: 10px; color: var(--color-ea-sheet-ink);
+  font-family: var(--font-ea-mono); font-size: 12.5px;
 }
 .ea-letter-field {
-  flex: 1; width: 100%; min-height: 78px; margin-top: 6px; padding: 0; border: 0;
+  flex: 1; width: 100%; margin-top: 5px; padding: 0; border: 0; overflow: hidden;
   background: transparent; color: var(--color-ea-sheet-ink); font-family: var(--font-ea-mono);
-  font-size: 14px; line-height: 1.62;
+  font-size: 12px; line-height: 1.55;
 }
 .ea-letter-read { white-space: pre-wrap; }
 .ea-letter-caret {
@@ -1933,15 +1935,15 @@ const BLOCK_CSS = `/* Theme tokens of the block, scoped to [data-slot='elias'] *
 @keyframes ea-caret { 50% { opacity: 0; } }
 
 .ea-letter-meta {
-  margin-top: auto; padding-top: 12px; color: var(--color-ea-muted); font-size: 11px;
-  font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase;
+  margin-top: auto; padding-top: 8px; color: var(--color-ea-muted); font-size: 10px;
+  font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase;
 }
 
-.ea-letter-envelope-view { align-items: center; justify-content: center; gap: 16px; text-align: center; min-height: 220px; }
+.ea-letter-envelope-view { align-items: center; justify-content: center; gap: 12px; text-align: center; }
 .ea-letter-envelope-view .ea-letter-eyebrow { padding-right: 0; }
 
 .ea-envelope {
-  position: relative; display: block; width: min(100%, 280px); aspect-ratio: 1.62;
+  position: relative; display: block; width: min(100%, 260px); aspect-ratio: 1.62;
   border-radius: 6px; background: #d4d4d8;
   box-shadow: 0 18px 34px -18px rgb(0 0 0 / 0.5);
   container-type: inline-size; perspective: 900px;
@@ -1995,20 +1997,30 @@ const BLOCK_CSS = `/* Theme tokens of the block, scoped to [data-slot='elias'] *
       'pad pad'
       'socials socials';
     column-gap: 28px;
-    row-gap: 28px;
+    row-gap: 26px;
     align-items: start;
   }
-  .ea-name-first { font-size: clamp(3.6rem, 15cqw, 6.2rem); }
-  .ea-name-last { font-size: clamp(3rem, 12cqw, 5rem); }
+  .ea-name-first { font-size: clamp(3.4rem, 15cqw, 6rem); }
+  .ea-name-last { font-size: clamp(2.8rem, 11.5cqw, 4.8rem); }
+  .ea-intro-roles { font-size: 11px; letter-spacing: 0.14em; margin-bottom: 12px; }
+  .ea-intro-headline { font-size: clamp(1.35rem, 3.2vw, 1.8rem); margin-bottom: 14px; }
+  .ea-intro-rule { width: 52px; margin-bottom: 14px; }
+  .ea-intro-description { font-size: 14px; line-height: 1.62; }
+  .ea-book-frame { height: 235px; }
+  .ea-pad-inner { height: auto; min-height: 236px; }
+  .ea-letter-stamp { width: 64px; height: 64px; font-size: 8.5px; top: 14px; right: 14px; }
+  .ea-letter-sheet { padding: 22px 24px 18px; }
+  .ea-letter-greeting { margin-top: 14px; font-size: 14px; }
+  .ea-letter-field { font-size: 14px; line-height: 1.62; }
 }
 
-/* Desktop & Windows autofit layout (>= 1024px — works seamlessly at 1024px, 1280x720, 1366x768, 1920x1080 & 125%-150% DPI) */
+/* Desktop & Windows autofit layout (>= 1024px — guaranteed clean fit across 1024px, 1280x720, 1366x768, 1920x1080 & 125%-150% DPI) */
 @media (min-width: 1024px) {
   .ea-stage {
     padding-block: clamp(20px, 3svh, 40px) clamp(24px, 4svh, 44px);
   }
   .ea-canvas.ea-no-portrait {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
     grid-template-areas:
       'figure book'
       'intro pad'
@@ -2021,15 +2033,15 @@ const BLOCK_CSS = `/* Theme tokens of the block, scoped to [data-slot='elias'] *
     align-self: center;
   }
   .ea-canvas.ea-no-portrait .ea-name {
-    line-height: 0.86;
+    line-height: 0.88;
   }
   .ea-canvas.ea-no-portrait .ea-name-first {
-    font-size: clamp(4.2rem, 13.5cqw, 7.6rem);
+    font-size: clamp(3.6rem, 15cqw, 6.8rem);
   }
   .ea-canvas.ea-no-portrait .ea-name-last {
-    font-size: clamp(3.2rem, 10.2cqw, 5.8rem);
+    font-size: clamp(2.6rem, 11.4cqw, 5.1rem);
     align-self: flex-start;
-    padding-left: clamp(0.6rem, 3cqw, 2.4rem);
+    padding-left: 0;
   }
   .ea-canvas.ea-no-portrait .ea-book {
     width: 100%;
@@ -2037,8 +2049,7 @@ const BLOCK_CSS = `/* Theme tokens of the block, scoped to [data-slot='elias'] *
     justify-self: end;
   }
   .ea-canvas.ea-no-portrait .ea-book-frame {
-    aspect-ratio: 16 / 10;
-    max-height: 250px;
+    height: 248px;
   }
   .ea-canvas.ea-no-portrait .ea-intro {
     max-width: 430px;
@@ -2051,11 +2062,12 @@ const BLOCK_CSS = `/* Theme tokens of the block, scoped to [data-slot='elias'] *
     align-self: stretch;
   }
   .ea-canvas.ea-no-portrait .ea-pad-inner {
-    min-height: 250px;
+    min-height: 248px;
     height: 100%;
   }
   .ea-canvas.ea-no-portrait .ea-letter-sheet {
     padding: 24px 26px 20px;
+    transform: rotate(-0.8deg);
   }
   .ea-canvas.ea-no-portrait .ea-letter-field {
     font-size: 14.5px;
@@ -2120,7 +2132,10 @@ const BLOCK_CSS = `/* Theme tokens of the block, scoped to [data-slot='elias'] *
   transform: translateZ(calc(var(--ea-book-depth) / 2 - 2px));
 }
 .ea-book-page-chapter { color: #52525b; font-size: 3cqh; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
-.ea-book-page-text { color: #18181b; font-size: 3.6cqh; line-height: 1.48; }
+.ea-book-page-text {
+  color: #18181b; font-size: 3.5cqh; line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
+}
 .ea-book-folio { position: absolute; bottom: 6%; left: 0; right: 0; color: #71717a; font-size: 3cqh; text-align: center; }
 
 .ea-book-hinge { inset: 0; transform: translateZ(calc(var(--ea-book-depth) / 2)); transform-style: preserve-3d; }

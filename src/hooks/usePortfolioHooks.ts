@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { initLenisSmoothScroll } from '../animations/gsapAnimations';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,42 +21,13 @@ export function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-export function useTheme(): {
-  theme: 'dark' | 'light';
-  toggleTheme: () => void;
-} {
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    if (typeof document === 'undefined') return 'dark';
-    return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-  });
-
-  const toggleTheme = () => {
-    setTheme((prev) => {
-      const next = prev === 'dark' ? 'light' : 'dark';
-      if (next === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-      try {
-        localStorage.setItem('sp-theme', next);
-      } catch {
-        // Ignore storage restrictions in sandboxed frames
-      }
-      return next;
-    });
-  };
-
-  return { theme, toggleTheme };
-}
-
 /**
- * Preserves native browser compositor scrolling (no wheel hijack or double-RAF lag)
- * while keeping GSAP ScrollTrigger aligned on viewport resizes.
+ * Initializes Lenis smooth scrolling synchronized with GSAP ScrollTrigger.
+ * Gracefully falls back to native scroll when reduced motion is enabled.
  */
 export function useSmoothScroll(enabled: boolean): void {
   useEffect(() => {
-    if (!enabled) return;
+    const controller = initLenisSmoothScroll(!enabled);
     let resizeTimer = 0;
     const onResize = () => {
       window.clearTimeout(resizeTimer);
@@ -65,6 +37,7 @@ export function useSmoothScroll(enabled: boolean): void {
     return () => {
       window.clearTimeout(resizeTimer);
       window.removeEventListener('resize', onResize);
+      controller.destroy();
     };
   }, [enabled]);
 }

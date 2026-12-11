@@ -49,6 +49,7 @@ export function MagneticButton({
         ref={(node) => {
           ref.current = node;
         }}
+        data-cursor="magnetic"
         href={href}
         download={download}
         aria-label={ariaLabel}
@@ -67,6 +68,7 @@ export function MagneticButton({
       ref={(node) => {
         ref.current = node;
       }}
+      data-cursor="magnetic"
       type={type}
       disabled={disabled}
       aria-label={ariaLabel}

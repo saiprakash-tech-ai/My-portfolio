@@ -32,7 +32,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 sm:p-6 backdrop-blur-lg"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-6"
         >
           <motion.div
             initial={{ opacity: 0, y: 18, scale: 0.98 }}
@@ -40,9 +40,9 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="surface-card accent-edge-violet flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-canvas"
+            className="surface-card flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-canvas"
           >
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline bg-surface/80 px-6 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline bg-surface/80 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
               <div>
                 <h2 id="resume-modal-title" className="font-display text-lg font-semibold text-ink">
                   Resume Preview — {profile.fullName}
@@ -76,16 +76,16 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
                   type="button"
                   onClick={onClose}
                   aria-label="Close resume preview"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-canvas text-muted hover:border-accent-cyan hover:text-ink"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-canvas text-muted hover:border-work-teal hover:text-ink"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
             </div>
 
-            <div className="overflow-y-auto p-6 sm:p-8">
+            <div className="overflow-y-auto p-4 sm:p-8">
               {!profile.links.resumePdfUrl && (
-                <p className="mb-6 rounded-xl border border-hairline bg-surface/75 px-4 py-3 text-xs text-muted">
+                <p className="mb-5 rounded-xl border border-hairline bg-surface/75 px-4 py-3 text-xs text-muted sm:mb-6">
                   Static PDF asset not uploaded yet. To enable direct static file download, place
                   your PDF in <code className="font-mono text-ink">/public/resume/</code> and set{' '}
                   <code className="font-mono text-ink">resumePdfUrl</code> in{' '}
@@ -95,13 +95,13 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
 
               <div
                 id="printable-resume-sheet"
-                className="space-y-7 rounded-2xl border border-hairline bg-surface p-6 sm:p-8"
+                className="space-y-6 rounded-2xl border border-hairline bg-surface p-4 sm:space-y-7 sm:p-8"
               >
                 <div className="border-b border-hairline pb-5">
                   <h3 className="font-display text-2xl sm:text-3xl font-bold text-ink">
                     {profile.fullName}
                   </h3>
-                  <p className="mt-1 text-sm font-medium text-accent-cyan">
+                  <p className="mt-1 text-sm font-medium text-work-teal">
                     {profile.roleTitle} · {profile.organization}
                   </p>
                   <p className="mt-1 text-xs text-muted">{profile.educationHeadline}</p>

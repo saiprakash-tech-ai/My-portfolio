@@ -134,7 +134,7 @@ export function AskSaiPrakashAssistant({ backendStatus }: AskSaiPrakashAssistant
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 sm:bottom-5 sm:right-5">
+    <div className="fixed bottom-3 right-3 z-40 sm:bottom-5 sm:right-5">
       <AnimatePresence>
         {open && (
           <motion.section
@@ -144,7 +144,7 @@ export function AskSaiPrakashAssistant({ backendStatus }: AskSaiPrakashAssistant
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.96 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-3 flex h-[min(520px,calc(100svh-104px))] w-[min(400px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-hairline bg-canvas shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
+            className="mb-3 flex h-[min(500px,calc(100svh-96px))] w-[min(400px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-hairline bg-canvas shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
           >
             {/* Assistant Header */}
             <div className="flex items-center justify-between gap-3 border-b border-hairline bg-surface px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
@@ -295,12 +295,13 @@ export function AskSaiPrakashAssistant({ backendStatus }: AskSaiPrakashAssistant
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label={open ? 'Close Ask Sai Prakash AI assistant' : 'Open Ask Sai Prakash AI assistant'}
-        className="ml-auto flex min-h-[44px] items-center gap-2 rounded-2xl border border-hairline bg-surface px-3.5 py-2 text-xs font-semibold text-ink shadow-[0_12px_28px_rgba(0,0,0,0.45)] transition-colors duration-200 hover:border-work-teal/70 sm:min-h-[48px] sm:gap-2.5 sm:px-4 sm:py-2.5 sm:text-sm"
+        className="ml-auto flex min-h-[40px] items-center gap-2 rounded-xl border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-ink shadow-[0_12px_28px_rgba(0,0,0,0.45)] transition-colors duration-200 hover:border-work-teal/70 sm:min-h-[46px] sm:gap-2.5 sm:rounded-2xl sm:px-4 sm:py-2.5 sm:text-sm"
       >
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-          {open ? <X className="h-4 w-4" /> : <MessageSquare className="h-4 w-4" />}
+        <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-primary text-primary-foreground sm:h-7 sm:w-7">
+          {open ? <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <MessageSquare className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
         </span>
-        <span className="whitespace-nowrap">Ask Sai Prakash AI</span>
+        <span className="whitespace-nowrap sm:hidden">Ask AI</span>
+        <span className="hidden whitespace-nowrap sm:inline">Ask Sai Prakash AI</span>
       </button>
     </div>
   );

@@ -3,7 +3,6 @@ import { ProjectDeck, type Project } from '@/components/ui/scroll-stacking-cards
 import { PORTFOLIO_CONFIG } from '../config/portfolioData';
 
 interface ShowcaseDeckSectionProps {
-  theme: 'dark' | 'light';
   onInquire: (subject: string) => void;
 }
 
@@ -43,7 +42,7 @@ const FREELANCE_DECK_ARTWORK = `data:image/svg+xml;charset=utf-8,${encodeURIComp
   <text x="820" y="520" fill="#A1A1AA" font-family="ui-sans-serif, sans-serif" font-size="15">Responsive Design</text>
 </svg>`)}`;
 
-export function ShowcaseDeckSection({ theme, onInquire }: ShowcaseDeckSectionProps) {
+export function ShowcaseDeckSection({ onInquire }: ShowcaseDeckSectionProps) {
   const deckProjects: Project[] = useMemo(() => {
     const rag = PORTFOLIO_CONFIG.projects.find((p) => p.id === 'clinical-guidelines-rag');
     const traffic = PORTFOLIO_CONFIG.projects.find((p) => p.id === 'encrypted-network-traffic');
@@ -95,7 +94,7 @@ export function ShowcaseDeckSection({ theme, onInquire }: ShowcaseDeckSectionPro
     ];
   }, []);
 
-  const ground = theme === 'dark' ? '#09090B' : '#FAFAFA';
+  const ground = '#FAFAFA';
 
   const handleSelectProject = (project: Project) => {
     if (project.url === '#contact') {
@@ -110,7 +109,7 @@ export function ShowcaseDeckSection({ theme, onInquire }: ShowcaseDeckSectionPro
 
   return (
     <div className="relative border-t border-hairline bg-canvas">
-      <div className="mx-auto max-w-6xl px-5 pt-20 pb-4 sm:px-8 sm:pt-28">
+      <div className="mx-auto max-w-6xl px-5 pt-16 pb-4 sm:px-8 sm:pt-28">
         <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="font-mono text-xs tracking-wider text-work-coral">Featured Reel</p>

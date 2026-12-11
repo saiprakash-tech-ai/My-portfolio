@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { MotionConfig } from 'motion/react';
+import {
+  navigateToSection,
+  registerSectionReveals,
+  registerSectionTransitionListener,
+} from './animations/gsapAnimations';
+import { SectionTransitionOverlay } from './animations/MotionPrimitives';
+import { Preloader } from './animations/Preloader';
 import { AboutSection } from './components/AboutSection';
 import { AskSaiPrakashAssistant } from './components/AskSaiPrakashAssistant';
 import { ContactSection } from './components/ContactSection';
@@ -19,19 +27,23 @@ import {
   useActiveSection,
   usePrefersReducedMotion,
   useSmoothScroll,
-  useTheme,
 } from './hooks/usePortfolioHooks';
 import { checkBackendHealth, getConfiguredApiBaseUrl } from './services/api';
 import type { BackendStatus } from './types/portfolio';
 
+// Lazy-load desktop-only custom cursor so mobile bundle & frame budget stay light
+const CustomCursor = lazy(() => import('./animations/CustomCursor'));
+
 export default function App() {
   const reducedMotion = usePrefersReducedMotion();
-  const { theme, toggleTheme } = useTheme();
   const sectionIds = useMemo(() => ['home', ...NAV_ITEMS.map((item) => item.id)], []);
   const { activeSection } = useActiveSection(sectionIds);
   const [resumeOpen, setResumeOpen] = useState(false);
   const [prefilledSubject, setPrefilledSubject] = useState<string | undefined>(undefined);
   const [prefillNonce, setPrefillNonce] = useState(0);
+  const [transitionLabel, setTransitionLabel] = useState<string | null>(null);
+  const [isDesktopPointer, setIsDesktopPointer] = useState(false);
+  const mainRef = useRef<HTMLElement | null>(null);
   const [backendStatus, setBackendStatus] = useState<BackendStatus>({
     mode: 'frontend-preview',
     apiBaseUrl: getConfiguredApiBaseUrl(),
@@ -40,13 +52,35 @@ export default function App() {
 
   useSmoothScroll(!reducedMotion);
 
+  // Detect desktop fine pointer once for lazy-loading custom cursor
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const sync = () => setIsDesktopPointer(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  // Wire section-to-section navigation transition pulse
+  useEffect(() => {
+    registerSectionTransitionListener(setTransitionLabel);
+    return () => registerSectionTransitionListener(null);
+  }, []);
+
+  // Register GSAP ScrollTrigger section & stagger reveals synced with Lenis
+  useEffect(() => {
+    return registerSectionReveals(mainRef.current, reducedMotion);
+  }, [reducedMotion]);
+
+  const handlePreloaderComplete = useCallback(() => {
+    // No-op hook kept stable for Preloader memoization
+  }, []);
+
   const handleFreelanceInquiry = (subject: string) => {
     setPrefilledSubject(subject);
     setPrefillNonce((n) => n + 1);
-    const contactEl = document.getElementById('contact');
-    if (contactEl) {
-      contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    navigateToSection('contact', 'Contact');
   };
 
   useEffect(() => {
@@ -72,55 +106,61 @@ export default function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-canvas text-ink">
-      {/* Accessible Skip Navigation Link */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
-      >
-        Skip to main content
-      </a>
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-screen bg-canvas text-ink">
+        {/* Clean Preloader with Counter & Curtain Exit */}
+        <Preloader reducedMotion={reducedMotion} onComplete={handlePreloaderComplete} />
 
-      <Navbar
-        activeSection={activeSection}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-      />
+        {/* Lazy-Loaded Desktop Follower Cursor */}
+        {isDesktopPointer && !reducedMotion && (
+          <Suspense fallback={null}>
+            <CustomCursor />
+          </Suspense>
+        )}
 
-      <main id="main-content">
-        <MonographEditorialSection
-          theme={theme}
-          onInquire={handleFreelanceInquiry}
-          onOpenResume={() => setResumeOpen(true)}
-        />
-        <AboutSection onInquire={handleFreelanceInquiry} />
-        <PanoramicSpreadHero
-          eyebrow="Selected Craft"
-          title="Engineering Intelligence."
-          description="Scroll to unspool the visual rhythm—disciplined enterprise Java backends, applied AI pipelines, and custom freelance systems."
-        />
-        <ProjectsSection />
-        <MatchboxShowcaseSection theme={theme} onInquire={handleFreelanceInquiry} />
-        <ShowcaseDeckSection theme={theme} onInquire={handleFreelanceInquiry} />
-        <FreelancingSection onInquire={handleFreelanceInquiry} />
-        <PracticeStackSection theme={theme} />
-        <ExperienceSection />
-        <ContactSection
-          backendStatus={backendStatus}
-          onOpenResume={() => setResumeOpen(true)}
-          prefilledSubject={prefilledSubject}
-          prefillNonce={prefillNonce}
-        />
-      </main>
+        {/* Section-to-Section Smooth Transition Indicator */}
+        <SectionTransitionOverlay activeLabel={transitionLabel} />
 
-      <Footer
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        onOpenResume={() => setResumeOpen(true)}
-      />
+        {/* Accessible Skip Navigation Link */}
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+        >
+          Skip to main content
+        </a>
 
-      <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
-      <AskSaiPrakashAssistant backendStatus={backendStatus} />
-    </div>
+        <Navbar activeSection={activeSection} />
+
+        <main id="main-content" ref={mainRef}>
+          <MonographEditorialSection
+            onInquire={handleFreelanceInquiry}
+            onOpenResume={() => setResumeOpen(true)}
+          />
+          <AboutSection onInquire={handleFreelanceInquiry} />
+          <PanoramicSpreadHero
+            eyebrow="Selected Craft"
+            title="Engineering Intelligence."
+            description="Scroll to unspool the visual rhythm—disciplined enterprise Java backends, applied AI pipelines, and custom freelance systems."
+          />
+          <ProjectsSection />
+          <MatchboxShowcaseSection onInquire={handleFreelanceInquiry} />
+          <ShowcaseDeckSection onInquire={handleFreelanceInquiry} />
+          <FreelancingSection onInquire={handleFreelanceInquiry} />
+          <PracticeStackSection />
+          <ExperienceSection />
+          <ContactSection
+            backendStatus={backendStatus}
+            onOpenResume={() => setResumeOpen(true)}
+            prefilledSubject={prefilledSubject}
+            prefillNonce={prefillNonce}
+          />
+        </main>
+
+        <Footer onOpenResume={() => setResumeOpen(true)} />
+
+        <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
+        <AskSaiPrakashAssistant backendStatus={backendStatus} />
+      </div>
+    </MotionConfig>
   );
 }
